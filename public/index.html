@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Victory Elyon Academy - Result Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Poppins', sans-serif
+    }
+
+    :root {
+      --navy: #0B2242;
+      --pink: #D81B60;
+      --bg: #EEF2F7;
+      --gold: #F2B705
+    }
+
+    body {
+      background: var(--bg)
+    }
+
+    .sidebar {
+      width: 268px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: var(--navy);
+      color: #fff;
+      z-index: 1000;
+      padding: 18px 14px;
+      overflow-y: auto
+    }
+
+    .sidebar a {
+      color: #CBD6E8;
+      text-decoration: none;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 14px;
+      border-radius: 12px;
+      margin: 4px 0;
+      font-size: 14px
+    }
+
+    .sidebar a:hover,
+    .sidebar a.active {
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700
+    }
+
+    .main {
+      margin-left: 268px;
+      padding: 22px
+    }
+
+    .card {
+      border: 0;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .06)
+    }
+
+    .logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 3px solid var(--gold)
+    }
+
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold)
+    }
+
+    .avatar-lg {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--gold)
+    }
+
+    .login-bg {
+      min-height: 100vh;
+      background: linear-gradient(120deg, #0B2242 55%, #143A6B 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px
+    }
+
+    .login-card {
+      background: #fff;
+      border-radius: 24px;
+      max-width: 980px;
+      width: 100%;
+      overflow: hidden
+    }
+
+    .role-btn {
+      border: 2px solid #E5E9F0;
+      border-radius: 14px;
+      padding: 12px 6px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600
+    }
+
+    .role-btn.active {
+      border-color: var(--navy);
+      background: #EEF2FF
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    .stat {
+      border-radius: 18px;
+      padding: 18px;
+      color: #fff
+    }
+
+    /* A4 EXACT PAPER */
+    #a4 {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      padding: 10mm 12mm 8mm;
+      margin: 0 auto;
+      color: #000;
+      font-family: Arial, sans-serif
+    }
+
+    .a4-head {
+      display: flex;
+      gap: 12px;
+      align-items: center
+    }
+
+    .a4-head h1 {
+      color: var(--pink);
+      font-weight: 800;
+      font-size: 28px;
+      margin: 0;
+      line-height: 1
+    }
+
+    .a4-head h2 {
+      color: var(--pink);
+      font-size: 15px;
+      font-weight: 700;
+      margin: 2px 0
+    }
+
+    .a4-head p {
+      font-size: 12px;
+      margin: 0
+    }
+
+    .a4-logo {
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0
+    }
+
+    .a4-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain
+    }
+
+    .a4-info {
+      font-size: 12.5px;
+      line-height: 1.9;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 4px
+    }
+
+    .a4-info span {
+      display: inline-block;
+      border-bottom: 1px solid #000;
+      min-width: 140px
+    }
+
+    .a4-info .short {
+      min-width: 70px
+    }
+
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px
+    }
+
+    .a4-table th,
+    .a4-table td {
+      border: 1px solid #000;
+      padding: 3px 5px
+    }
+
+    .a4-table th {
+      background: #fff;
+      color: var(--pink);
+      text-align: center
+    }
+
+    .a4-table .subj {
+      font-size: 11.5px;
+      text-transform: uppercase
+    }
+
+    .a4-bottom {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 10.5px
+    }
+
+    .a4-bottom table {
+      border-collapse: collapse;
+      width: 100%
+    }
+
+    .a4-bottom th,
+    .a4-bottom td {
+      border: 1px solid #000;
+      padding: 2px 4px
+    }
+
+    .a4-bottom th {
+      color: var(--pink)
+    }
+
+    .a4-remark {
+      font-size: 12px;
+      margin-top: 10px;
+      line-height: 2
+    }
+
+    @media(max-width: 740px) {
+      .sidebar {
+        left: -280px
+      }
+
+      .sidebar.show {
+        left: 0
+      }
+
+      .main {
+        margin-left: 0
+      }
+    }
+
+    @media print {
+      body * {
+        visibility: hidden
+      }
+
+      #printArea,
+      #printArea * {
+        visibility: visible
+      }
+
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%
+      }
+
+      .no-print {
+        display: none !important
+      }
+
+      #a4 {
+        box-shadow: none;
+        margin: 0;
+        padding: 8mm 10mm
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <button class="mobile-menu-btn" onclick="document.querySelector('.sidebar').toggle('show')">---</button>
+  <!-- LOGIN -->
+  <div id="loginPage" class="login-bg">
+    <div class="login-card row g-0">
+      <div class="col-md-5 p-4 text-white" style="background:#0B2242">
+        <div class="text-center">
+          <div class="logo mx-auto"><img src="logo.png"
+              onerror="this.style.display='none';this.parentElement.innerHTML='<b style=color:#0B2242>VEA</b>'"></div>
+          <h3 class="fw-bold mt-3">VICTORY ELYON<br><span style="color:#F2B705">ACADEMY</span></h3>
+          <p class="small opacity-75">Auta-balefi, Karu LGA, Nasarawa State<br>Knowledge • Excellency •& fear of God</p>
+        </div>
+      </div>
+      <div class="col-md-7 p-4 p-md-5">
+        <h1 class="fw-bold">Welcome Back 👋</h1>
+        <p class="text-muted small">Connected to MongoDB Backend. Parent sees result ONLY after Admin approves.</p>
+        <div class="row g-2 my-2">
+          <div class="col-4">
+            <div class="role-btn active" data-role="admin" onclick="pickRole(this)"><i
+                class="bi bi-shield-lock-fill fs-4"></i><br>Admin</div>
+          </div>
+          <div class="col-4">
+            <div class="role-btn" data-role="teacher" onclick="pickRole(this)"><i
+                class="bi bi-person-workspace fs-4"></i><br>Teacher</div>
+          </div>
+          <div class="col-4">
+            <div class="role-btn" data-role="parent" onclick="pickRole(this)"><i
+                class="bi bi-people-fill fs-4"></i><br>Parent</div>
+          </div>
+        </div>
+        <label class="small fw-bold">Email</label><input id="email" class="form-control mb-3"
+          value="admin@school.com"><label class="small fw-bold">Password</label><input id="pass" type="password"
+          class="form-control" value="admin123">
+        <div id="err" class="text-danger small my-2"></div><button onclick="login()"
+          class="btn w-100 py-3 fw-bold rounded-pill text-white" style="background:#0B2242">LOGIN TO PORTAL →</button>  
+            
+         <!-- PARENT PIN BOX - Paste right after LOGIN TO PORTAL button -->
+<!-- PARENT RESULT CHECKER -->
+<div id="parentChecker" style="max-width:650px;margin:20px auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.1)">
+  <h2 style="text-align:center;color:#d63384;margin:0">VICTORY ELYON ACADEMY</h2>
+  <p style="text-align:center;margin:5px 0">Auta-Balefi, Karu LGA, Nasarawa State</p>
+  <h3 style="text-align:center">🎓 Check Result With PIN</h3>
+  <input id="pinInput" placeholder="Enter Student PIN" style="width:100%;padding:12px;margin:5px 0">
+  <div style="display:flex;gap:8px">
+    <select id="termInput" style="flex:1;padding:12px"><option>First Term</option><option>Second Term</option><option>Third Term</option></select>
+    <select id="yearInput" style="flex:1;padding:12px"><option>2026/2027</option><option>2027/2028</option></select>
+  </div>
+  <button onclick="checkResult()" style="width:100%;padding:13px;background:#d63384;color:#fff;border:none;border-radius:8px;font-size:16px;margin-top:10px">View Result</button>
+  <p id="resultMsg" style="text-align:center;color:red"></p>
+</div>
+
+<!-- RESULT SHEET - Hidden until PIN is correct -->
+<div id="resultSheet" style="display:none;max-width:750px;margin:0 auto;background:#fff;padding:20px;border:1px solid #000">
+  <div style="text-align:center">
+    <h2 style="color:#d63384;margin:0">VICTORY ELYON ACADEMY</h2>
+    <p style="margin:2px">Auta-Balefi Karu LGA, Nasarawa State</p>
+    <h3 id="rsSection" style="color:#d63384">TERMINAL EXAMINATION RESULT</h3>
+  </div>
+  <p><b>Name:</b> <span id="rsName"></span> &nbsp;&nbsp; <b>Termly Academic Report</b></p>
+  <p><b>Class:</b> <span id="rsClass"></span> &nbsp; <b>Year:</b> <span id="rsYear"></span> &nbsp; <b>Next Term Begins:</b> <span id="rsNext"></span></p>
+  <p><b>No Of Time School Opened:</b> <span id="rsOpened"></span> &nbsp; <b>Times Present:</b> <span id="rsPresent"></span></p>
+
+  <table border="1" cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;text-align:center">
+    <tr><th colspan="2" style="color:#d63384">COGNATIVE</th><th colspan="3">TEST + EXAMINATION = 100%</th><th>GRADE</th></tr>
+    <tr><th>S/N</th><th style="text-align:left">SUBJECTS</th><th>40 Test</th><th>60 Exam</th><th>100 Total</th><th>Grade</th></tr>
+    <tbody id="rsSubjects"></tbody>
+    <tr><td colspan="4"><b>TOTAL SCORE</b></td><td><b id="rsTotal"></b></td><td><b>AVERAGE: <span id="rsAvg"></span></b></td></tr>
+  </table>
+
+  <div style="display:flex;gap:15px;margin-top:15px;font-size:12px">
+    <div style="flex:1"><b>KEYS TO GRADE</b><br>A: 80-100 Distinction<br>B: 70-79 Very Good<br>C: 60-69 Credit<br>D: 50-59 Pass<br>E: 40-49 Weak Pass<br>F: 39 Below Fail</div>
+    <div style="flex:1"><b>EFFECTIVE SKILLS</b><div id="rsEffective"></div></div>
+    <div style="flex:1"><b>PSYCHOMOTOR SKILLS</b><div id="rsPsycho"></div></div>
+  </div>
+  <p><b>Form Master's Remark:</b> <span id="rsForm"></span></p>
+  <p><b>Principal's Remark:</b> <span id="rsPrin"></span></p>
+  <p style="text-align:right">Signature/Stamp: ___________</p>
+  <button onclick="window.print()" style="width:100%;padding:12px;background:#222;color:#fff;border:none">🖨️ Print / Download PDF</button>
+</div>
+
+<script>
+function gradeFor(total){
+  if(total>=80) return 'A'; if(total>=70) return 'B';
+  if(total>=60) return 'C'; if(total>=50) return 'D';
+  if(total>=40) return 'E'; return 'F';
+}
+async function checkResult(){
+  const pin = document.getElementById('pinInput').value.trim();
+  const term = document.getElementById('termInput').value;
+  const year = document.getElementById('yearInput').value;
+  const msg = document.getElementById('resultMsg');
+  if(!pin){ msg.textContent='Please enter PIN'; return; }
+  msg.textContent='Checking...';
+  try{
+    const res = await fetch(`/api/public/result?pin=${encodeURIComponent(pin)}&term=${encodeURIComponent(term)}&year=${encodeURIComponent(year)}`);
+    const data = await res.json();
+    if(!res.ok){ msg.textContent = data.error; return; }
+    msg.textContent='';
+    document.getElementById('resultSheet').style.display='block';
+    document.getElementById('rsName').textContent = data.name;
+    document.getElementById('rsClass').textContent = data.className;
+    document.getElementById('rsYear').textContent = data.year;
+    document.getElementById('rsNext').textContent = data.nextTermBegins;
+    document.getElementById('rsOpened').textContent = data.timesOpened;
+    document.getElementById('rsPresent').textContent = data.timesPresent;
+    // Section title by class
+    const c = (data.className||'').toLowerCase();
+    document.getElementById('rsSection').textContent = c.includes('sss')||c.includes('ss ')||c.includes('senior') ? 'SENIOR SECONDARY SECTION EXAMINATION RESULT' : c.includes('jss')||c.includes('junior') ? 'JUNIOR SECONDARY SECTION EXAMINATION RESULT' : 'PRIMARY SECTION EXAMINATION RESULT';
+
+    let totalSum=0;
+    document.getElementById('rsSubjects').innerHTML = data.subjects.map((s,i)=>{
+      const test = s.test ?? s.test40 ?? s.ca ?? 0;
+      const exam = s.exam ?? s.exam60 ?? 0;
+      const total = s.total ?? (Number(test)+Number(exam));
+      totalSum += Number(total);
+      return `<tr><td>${i+1}</td><td style="text-align:left">${(s.subject||s.name||'').toUpperCase()}</td><td>${test}</td><td>${exam}</td><td>${total}</td><td>${s.grade || gradeFor(total)}</td></tr>`;
+    }).join('');
+    document.getElementById('rsTotal').textContent = data.total || totalSum;
+    document.getElementById('rsAvg').textContent = data.average || (data.subjects.length ? (totalSum/data.subjects.length).toFixed(1) : 0);
+    
+    
+    document.getElementById('rsEffective').innerHTML = (data.effectiveSkills||[]).map(x=>`${x.name||x.skill}: ${x.grade||''}<br>`).join('') || '—';
+    document.getElementById('rsPsycho').innerHTML = (data.psychomotor||[]).map(x=>`${x.name||x.skill}: ${x.grade||''}<br>`).join('') || '—';
+    document.getElementById('rsForm').textContent = data.formMasterRemark;
+    document.getElementById('rsPrin').textContent = data.principalRemark;
+
+
+    document.getElementById('resultSheet').scrollIntoView({behavior:'smooth'});
+  }catch(e){ msg.textContent='Network error, try again'; }
+}
+</script>
+<style>
+@media print { body *{visibility:hidden} #resultSheet, #resultSheet *{visibility:visible} #resultSheet{position:absolute;top:0;left:0;width:100%;display:block!important} #resultSheet button{display:none} }
+</style>
+//= Check result=
+
+
+
+        <p class="small text-muted mt-2">Backend: <code id="apiUrlLabel"></code> — Change in code when you deploy.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <div class="sidebar" id="side">
+      <div class="text-center mb-3">
+        <div class="logo mx-auto"><img src="logo.png"
+            onerror="this.style.display='none';this.parentElement.innerHTML='<b>VEA</b>'"></div>
+        <h6 class="fw-bold mt-2 mb-0">VICTORY ELYON ACADEMY</h6><small style="color:#F2B705">RESULT SYSTEM •
+          MONGODB</small>
+      </div>
+      <div class="badge w-100 py-2 mb-2" style="background:#F2B705;color:#000" id="roleBadge">ADMIN</div>
+      <nav id="menu">
+        <a data-p="dashboard" onclick="go('dashboard',this)"><i class="bi bi-speedometer2"></i> 1. Dashboard</a>
+        <a data-p="students" onclick="go('students',this)"><i class="bi bi-people"></i> 2. Students List</a>
+        <a data-p="addStudent" onclick="go('addStudent',this)"><i class="bi bi-person-plus"></i> 3. Add Student +
+          Photo</a>
+        <a data-p="subjects" onclick="go('subjects',this)"><i class="bi bi-book"></i> 4. Subjects & Sections</a>
+        <a data-p="scores" onclick="go('scores',this)"><i class="bi bi-pencil-square"></i> 5. Enter Scores (Test 40 +
+          Exam 60)</a>
+        <a data-p="grading" onclick="go('grading',this)"><i class="bi bi-trophy"></i> 6. Grading & Position</a>
+        <a  href="adminpin.html" class="bi bi-printer">Print Students PINS</a>
+        <a data-p="results" onclick="go('results',this)"><i class="bi bi-file-text"></i> 7. All Results</a>
+        <a data-p="sheet" onclick="go('sheet',this)"><i class="bi bi-printer"></i> 8. A4 Result Sheet (PDF)</a>
+        <a data-p="approvals" onclick="go('approvals',this)"><i class="bi bi-patch-check"></i> 9. Approvals - Admin
+          Only</a>
+        <a data-p="teachers" onclick="go('teachers',this)"><i class="bi bi-person-badge"></i> 10. Teachers</a>
+        <a data-p="parent" onclick="go('parent',this)"><i class="bi bi-house-heart"></i> 11. Parent / Student Portal</a>
+        <a data-p="settings" onclick="go('settings',this)"><i class="bi bi-gear"></i> 12. Settings</a>
+      </nav><button onclick="logout()" class="btn btn-danger w-100 mt-3">Logout</button>
+    </div>
+
+    <div class="main">
+      <div class="d-flex justify-content-between align-items-center mb-3 no-print"><button
+          class="btn btn-dark d-md-none" onclick="document.getElementById('side').classList.toggle('show')">☰
+          Menu</button>
+        <div>
+          <h4 class="fw-bold mb-0" id="title">Dashboard</h4><small class="text-muted" id="who"></small>
+        </div><span class="badge bg-success p-2" id="backendBadge">● Backend: Connected</span>
+      </div>
+      <div id="globalMsg"></div>
+
+      <!-- 1 DASHBOARD -->
+      <div id="p-dashboard" class="page">
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="stat" style="background:#0B2242"><small>Students</small>
+              <h2 id="s1">-</h2>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat" style="background:#198754"><small>With Scores</small>
+              <h2 id="s2">-</h2>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="stat" style="background:#F2B705;color:#000"><small>Pending Approval</small>
+              <h2 id="s3">-</h2>
+            </div>
+          </div>
+          
+
+            <div class="col-md-3">
+            <div class="stat" style="background:#111"><small>Approved</small>
+              <h2 id="s4">-</h2>
+            </div>
+
+          </div>
+        </div>
+        <div class="alert alert-info mt-3"><b>Workflow:</b> Teacher enters Test 40 + Exam 60 → Total/Grade/Position AUTO
+          from MongoDB → Admin Approves → Parent sees result.</div>
+        <div class="card p-3">
+          <h6 class="fw-bold">🏆 Top 5 - Auto Position (Live from MongoDB)</h6>
+          <div id="top">Loading...</div>
+        </div>
+      </div>
+
+      <!-- 2 STUDENTS -->
+      <div id="p-students" class="page hidden">
+        <div class="card p-3">
+  
+            <!-- PROMOTE WHOLE CLASS - Paste after <div class="card p-3"> -->
+      <div class="d-flex gap-2 mb-3 flex-wrap align-items-center p-2" style="background:#eef2ff; border-radius:10px;">
+      <b>Promote Whole Class:</b>
+      <span>From:</span>
+      <select id="promoteFrom" class="form-select" style="width:150px;">
+      <option value="">Select</option>
+          <option>Creche</option>
+          <option>PreNursery </option>
+          <option>Nursery 1</option>
+          <option>Nursery 2</option>
+          <option>Primary 1</option>
+          <option>Primary 2</option>
+          <option>Primary 3</option>
+          <option>Primary 4</option>
+          <option>Primary 5</option>
+          <option>JSS 1</option>
+          <option>JSS 2</option>
+          <option>JSS 3</option>
+          <option>SS 1</option>
+          <option>SS 2</option>
+          <option>SS 3</option>
+        </select>
+        <span>To:</span>
+        <select id="promoteTo" class="form-select" style="width:150px;">
+          <option value="">Select</option>
+           <option>PreNursery</option>
+          <option>Nursery 1 </option>
+          <option> Nursery 2</option>
+          <option>Primary 1</option>
+          <option>Primary 2</option>
+          <option>Primary 3</option>
+          <option>Primary 4</option>
+          <option>Primary 5</option>
+          <option>JSS 1</option>
+          <option>JSS 2</option>
+          <option>JSS 3</option>
+          <option>SS 1</option>
+          <option>SS 2</option>
+          <option>SS 3</option>
+          <option>Graduated</option>
+        </select>
+        <button onclick="promoteWholeClass()" class="btn btn-success">Promote Whole Class ⬆️</button>
+      </div>
+
+          <div class="d-flex gap-2 mb-3"><input id="search" oninput="renderStudentsOnly()" class="form-control"
+              placeholder="Search student..."><button class="btn btn-primary" onclick="go('addStudent')">+ Add
+              New</button><button class="btn btn-outline-secondary" onclick="loadAll()">↻ Refresh</button></div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Class / Section</th>
+                  <th>Adm No</th>
+                  <th>Parent PIN</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="stuTbl">
+                <tr>
+                  <td colspan="7" class="text-center">Loading from MongoDB...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 ADD STUDENT -->
+      <div id="p-addStudent" class="page hidden">
+        <div class="card p-4">
+          <h6 class="fw-bold">Register Student - Capture Photo (Saved to MongoDB)</h6>
+          <div class="row g-3">
+            <div class="col-md-3 text-center"><img id="prev" class="avatar-lg"
+                src="https://ui-avatars.com/api/?name=Student&background=eee&color=333"><br><input type="file"
+                accept="image/*" class="form-control mt-2" onchange="photoFile(event)"><button
+                class="btn btn-outline-primary btn-sm w-100 mt-2" onclick="openCam()">📷 Open Camera</button><video
+                id="cam" autoplay class="w-100 rounded hidden mt-2"></video><button id="snapBtn"
+                class="btn btn-warning btn-sm w-100 hidden" onclick="snap()">Capture</button></div>
+            <div class="col-md-9 row g-2">
+              <div class="col-md-6"><label>Full Name *</label><input id="nName" class="form-control"
+                  placeholder="e.g Michael Bemshima"></div>
+                
+              <div class="col-md-3"><label>Section</label><select id="nSection" class="form-select"
+                  onchange="updateClassOpts()">
+                   <option>Creach</option>
+                    <option>PreNursery</option>
+                  <option>Nursery</option>
+                  <option>Primary</option>
+                  <option selected>Junior Secondary</option>
+                  <option>Senior Secondary</option>
+                </select></div>
+              <div class="col-md-3"><label>Class *</label><select id="nClass" class="form-select"></select></div>
+              <div class="col-md-4"><label>Gender</label><select id="nGender" class="form-select">
+                  <option>Male</option>
+                  <option>Female</option>
+                </select></div>
+              <div class="col-md-4"><label>Admission No *</label><input id="admissionNo" class="form-control"
+                  placeholder="VEA/2026/010"></div>
+              <div class="col-md-4"><label>Parent Phone</label><input id="nPhone" class="form-control"
+                  placeholder="080..."></div>
+              <div class="col-md-6"><label>Times School Opened</label><input id="nOpened" type="number"
+                  class="form-control" value="60"></div>
+              <div class="col-md-6"><label>Times Present</label><input id="nPresent" type="number" class="form-control"
+                  value="58"></div>
+              <div class="col-12"><button onclick="saveStu()" class="btn btn-success w-100 py-2 fw-bold"
+                  id="saveStuBtn">SAVE TO MONGODB</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 SUBJECTS -->
+      <div id="p-subjects" class="page hidden">
+        <div class="card p-3">
+          <h6 class="fw-bold">Subjects By Section - Exactly Like Your Paper</h6>
+          <div class="d-flex gap-2 mb-3"><select id="subSection" class="form-select" onchange="renderSub()">
+              <option>PreNursery</option>
+               <option>Creach</option>
+                <option>Nursery</option>
+              <option>Primary</option>
+              <option>Junior Secondary</option>
+              <option>Senior Secondary</option>
+            </select><input id="newSub" class="form-control" placeholder="Add new subject (local only)"><button
+              class="btn btn-primary" onclick="addSub()">Add</button></div>
+          <div id="subList"></div>
+        </div>
+      </div>
+
+      <!-- 5 SCORES -->
+      <div id="p-scores" class="page hidden">
+        <div class="card p-3">
+          <h6 class="fw-bold">Enter Scores - Test 40 + Exam 60 = 100 (Saved to MongoDB)</h6>
+          <div class="row g-2 mb-2">
+            <div class="col-md-3"><select id="scStu" class="form-select"></select></div>
+            <div class="col-md-3"><select id="scSub" class="form-select"></select></div>
+            <div class="col-md-2"><input id="scTest" type="number" min="0" max="40" class="form-control"
+                placeholder="Test /40"></div>
+            <div class="col-md-2"><input id="scExam" type="number" min="0" max="60" class="form-control"
+                placeholder="Exam /60"></div>
+            <div class="col-md-2"><button onclick="saveScore()" class="btn btn-success w-100"
+                id="saveScoreBtn">Save</button></div>
+          </div>
+          <div class="small text-muted">Saving makes result <b>Pending</b> again until Admin approves.</div>
+          <div id="scMsg" class="small text-success"></div>
+          <div class="table-responsive mt-2">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Subject</th>
+                  <th>Test 40</th>
+                  <th>Exam 60</th>
+                  <th>Total 100</th>
+                  <th>Grade</th>
+                  <th>Remark</th>
+                </tr>
+              </thead>
+              <tbody id="scTbl">
+                <tr>
+                  <td colspan="7" class="text-center">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 GRADING -->
+      <div id="p-grading" class="page hidden">
+        <div class="card p-3">
+          <h6 class="fw-bold" style="color:#D81B60">KEYS TO GRADE - As On Your Paper</h6>
+          <table class="table table-bordered text-center">
+            <tr>
+              <th>Grade</th>
+              <th>Remark</th>
+              <th>Range</th>
+            </tr>
+            <tr>
+              <td><b>A</b></td>
+              <td>DISTINCTION</td>
+              <td>80 - 100%</td>
+            </tr>
+            <tr>
+              <td><b>B</b></td>
+              <td>VERY GOOD</td>
+              <td>70 - 79%</td>
+            </tr>
+            <tr>
+              <td><b>C</b></td>
+              <td>CREDIT</td>
+              <td>60 - 69%</td>
+            </tr>
+            <tr>
+              <td><b>D</b></td>
+              <td>PASS</td>
+              <td>50 - 59%</td>
+            </tr>
+            <tr>
+              <td><b>E</b></td>
+              <td>WEAK PASS</td>
+              <td>40 - 49%</td>
+            </tr>
+            <tr>
+              <td><b>F</b></td>
+              <td>FAIL</td>
+              <td>39% BELOW</td>
+            </tr>
+          </table>
+          <h6 class="fw-bold mt-3">Auto Position Table (Live)</h6>
+          <div id="posTbl">Loading...</div>
+        </div>
+      </div>
+
+      <!-- 7 RESULTS -->
+      <div id="p-results" class="page hidden">
+        <div class="card p-3">
+          <h6 class="fw-bold">All Results (Live)</h6>
+          <div id="resList">Loading...</div>
+        </div>
+      </div>
+
+      <!-- 8 A4 SHEET -->
+      <div id="p-sheet" class="page hidden">
+        <div class="d-flex gap-2 mb-3 no-print flex-wrap"><select id="sheetSel" class="form-select"
+            style="max-width:300px" onchange="renderSheet()"></select><select id="sheetTerm" class="form-select"
+            style="max-width:160px" onchange="renderSheet()">
+            <option>1st Term</option>
+            <option>2nd Term</option>
+            <option>3rd Term</option>
+          </select><input id="sheetYear" class="form-control" style="max-width:120px" value="2025/2026"
+            onchange="renderSheet()"><input id="sheetNext" class="form-control" style="max-width:170px"
+            value="12 / 01 / 2026" onchange="renderSheet()"><button onclick="window.print()" class="btn btn-dark"><i
+              class="bi bi-printer"></i> Print / Save PDF (A4)</button></div>
+        <div class="no-print card p-3 mb-3">
+          <h6 class="fw-bold">Fill Affective / Psychomotor Grades - Will Print</h6>
+          <div class="row g-2">
+            <div class="col-md-6"><label class="small">Psychomotor (5 grades comma separated)</label><input
+                id="psyInput" class="form-control" value="A,B,A,B,A" oninput="renderSheet()"></div>
+            <div class="col-md-6"><label class="small">Effective Skills (12 grades)</label><input id="effInput"
+                class="form-control" value="A,A,B,A,A,B,A,A,A,A,B,A" oninput="renderSheet()"></div>
+            <div class="col-md-6"><label class="small">Form Master's Remark</label><input id="formRemark"
+                class="form-control" value="Good performance. Keep it up." oninput="renderSheet()"></div>
+            <div class="col-md-6"><label class="small">Principal's Remark</label><input id="prinRemark"
+                class="form-control" value="An Excellent Result,Keep it upp." oninput="renderSheet()"></div>
+          </div>
+        </div>
+        <div id="printArea">
+          <div id="a4">
+            <div class="a4-head">
+              <div class="a4-logo"><img src="logo.png"
+                  onerror="this.style.display='none';this.parentElement.innerHTML='<div style=font-weight:800;color:#D81B60;text-align:center>VEA</div>'">
+              </div>
+              <div>
+                <h1 style="text-align: center; width: 100%;">VICTORY ELYON ACADEMY</h1>
+                <p style="text-align: center;">Auta-balefi Karu LGA, Nasarawa State</p>
+                <h2 id="a4SectionTitle">JUNIOR SECONDARY SECTION EXAMINATION RESULT</h2>
+              </div>
+            </div>
+            <img id="a4Photo"
+              style="width: 75px; height: 75px; object-fit: cover; border: 1px solid #000; float: right;border-radius: 4px">
+            <div class="a4-info mt-2">
+              <div class="row">
+                <div class="col-6">Name: <span id="a4Name" style="min-width:220px"></span></div>
+                <div class="col-6">Termly Academic Report &nbsp; <span id="a4Term" class="short"></span> &nbsp; Year:
+                  <span id="a4Year" class="short"></span>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-6">Class: <span id="a4Class" class="short"></span> &nbsp; Year: <span class="short"
+                    id="a4Year2"></span></div>
+                <div class="col-6">Next Term Begins: <span id="a4Next"></span></div>
+              </div>
+              <div class="row">
+                <div class="col-6">No Of Time School Opened: <span id="a4Opened" class="short"></span></div>
+                <div class="col-6">Times Present: <span id="a4Present" class="short"></span> &nbsp; Times Absent: <span
+                    id="a4Absent" class="short"></span></div>
+              </div>
+            </div>
+            <table class="a4-table">                                                           
+              <thead>
+                <tr>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+                                                                                                                                                        
+                  <th rowspan="2" style="width:32px"></th>                  
+                  <th rowspan="2">COGNATIVE<br>SUBJECTS</th>
+                  <th colspan="3">TEST + EXAMINATION<br>= 100%</th>
+                  <th rowspan="2">GRADE</th>
+                  <th rowspan="2">TEACHER'S REMARK</th>
+                </tr>
+                <tr>
+                  <th>40<br>Test</th>                                                                                            
+                  <th>60<br>Exam</th>
+                  <th>100<br>Total</th>
+                </tr>
+              </thead>
+              <tbody id="a4Scores"></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="2" style="text-align:right;font-weight:800;color:#D81B60">TOTAL SCORE</td>
+                  <td colspan="2"></td>
+                  <td id="a4Total" style="font-weight:800;text-align:center"></td>
+                  <td style="text-align:right;font-weight:800;color:#D81B60">AVERAGE:</td>
+                  <td id="a4Avg" style="font-weight:800"></td>
+                </tr>
+                <tr>
+                  <td colspan="7" style="font-size:11px"><b>Position:</b> <span id="a4Pos"></span> &nbsp; | &nbsp;
+                    <b>Adm No:</b> <span id="a4Adm"></span> &nbsp; | &nbsp; <b>Status:</b> <span id="a4Status"></span>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+            <div class="a4-bottom">
+              <div style="width:38%">
+                <table>
+                  <tr>
+                    <th colspan="3">KEYS TO GRADE:</th>
+                  </tr>
+                  <tr>
+                    <td>A</td>
+                    <td>DISTINCTION</td>
+                    <td>80 - 100%</td>
+                  </tr>
+                  <tr>
+                    <td>B</td>
+                    <td>VERY GOOD</td>
+                    <td>70 - 79%</td>
+                  </tr>
+                  <tr>
+                    <td>C</td>
+                    <td>CREDIT</td>
+                    <td>60 - 69%</td>
+                  </tr>
+                  <tr>
+                    <td>D</td>
+                    <td>PASS</td>
+                    <td>50 - 59%</td>
+                  </tr>
+                  <tr>
+                    <td>E</td>
+                    <td>WEAK PASS</td>
+                    <td>40 - 49%</td>
+                  </tr>
+                  <tr>
+                    <td>F</td>
+                    <td>FAIL</td>
+                    <td>39% BELOW</td>
+                  </tr>
+                </table>
+                <table style="margin-top:6px">
+                  <tr>
+                    <th>S/N</th>
+                    <th>PSYCHOMOTOR SKILLS</th>
+                    <th>GRADE</th>
+                  </tr>
+                  <tbody id="a4Psy"></tbody>
+                </table>
+              </div>
+              <div style="width:62%">
+                <table>
+                  <tr>
+                    <th>S/N</th>
+                    <th>EFFECTIVE SKILLS</th>
+                    <th>GRADE</th>
+                  </tr>
+                  <tbody id="a4Eff"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="a4-remark">Form Master's Remark: <span id="a4FormRemark"></span><br>Principal's Remark: <span
+                id="a4PrinRemark"></span><br>
+              <div style="text-align:right;margin-top:8px">Signature/Stamp: ___________________________</div>
+            </div>
+          </div>
+        </div>
+      </div>
+        
+
+      <!-- 9 APPROVALS -->
+      <div id="p-approvals" class="page hidden">
+        <div class="card p-3">
+          <h6 class="fw-bold">🔐 Admin Approval Centre (MongoDB)</h6>
+          <p class="small text-muted">Only Admin can approve. Parents CANNOT see until you click Approve.</p>
+          <div id="appList">Loading...</div>
+        </div>
+      </div>
+      <!-- 10 TEACHERS -->
+      <div id="p-teachers" class="page hidden">
+        <div class="card p-3">
+          <h6 class="fw-bold">Create Teacher / Parent Account - Admin Only (Saved to MongoDB)</h6>
+          <div class="row g-2 mb-3">
+            <div class="col-md-3"><input id="tName" class="form-control" placeholder="Full Name"></div>
+            <div class="col-md-3"><input id="tEmail" class="form-control" placeholder="Email"></div>
+            <div class="col-md-2"><input id="tPass" class="form-control" placeholder="Password"></div>
+            <div class="col-md-2"><select id="tRole" class="form-select">
+                <option value="teacher">Teacher</option>
+                <option value="parent">Parent</option>
+                <option value="admin">Admin</option>
+              </select></div>
+            <div class="col-md-2"><button onclick="createUser()" class="btn btn-primary w-100">Create User</button>
+            </div>
+          </div>
+          <div id="teaList" class="small text-muted">Teachers are users with role=teacher in MongoDB. Use the form above
+            to create them.</div>
+        </div>
+      </div>
+      <!-- 11 PARENT -->
+      <div id="p-parent" class="page hidden">
+        <div class="card p-4 text-center">
+          <h5 class="fw-bold">Parent / Student Portal</h5>
+          <p class="text-muted small">You can ONLY view APPROVED results. Live from MongoDB.</p>
+          <div id="parView">Loading...</div>
+        </div>
+      </div>
+
+       
+
+      <!-- 13 SETTINGS -->
+      <div id="p-settings" class="page hidden">
+        <div class="card p-4">
+          <h6 class="fw-bold">Settings - Admin Only</h6><label>Backend API URL (change when you deploy)</label><input
+            id="apiInput" class="form-control mb-2" value="http://localhost:5000/api"><button onclick="changeApi()"
+            class="btn btn-primary">Save API URL</button>
+          <hr><label>School Name</label><input class="form-control mb-2"
+            value="Victory Elyon Academy"><label>Session</label><input class="form-control mb-2"
+            value="2025/2026"><button onclick="alert('Settings Saved!')" class="btn btn-primary">Save Settings</button>
+          <hr><button onclick="logout()" class="btn btn-outline-danger">Logout & Clear Token</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+
+
+  <script>
+    // Auto-hide sidebar on mobile after clicking a menu item
+    document.querySelectorAll('.sidebar a, .sidebar button').forEach(el => {
+      el.addEventListener('click', () => {
+        document.querySelector('.sidebar')?.classList.remove('show');
+      });
+    });
+
+    // Also hide sidebar when opening A4 Report Card
+    const _oldShowA4 = window.showA4;
+    if (_oldShowA4) {
+      window.showA4 = function (...args) {
+        document.querySelector('.sidebar')?.classList.remove('show');
+        return _oldShowA4(...args);
+      }
+    }
+    // ====================================================
+    // CONFIG - CHANGE THIS ONE LINE WHEN YOU DEPLOY
+    // Local test: http://localhost:5000/api
+    // Deployed: https://your-app.onrender.com/api
+    // ====================================================
+    let API = window.location.origin + '/api';
+    document.getElementById('apiUrlLabel').innerText = API;
+    document.getElementById('apiInput').value = API;
+
+    const SECTIONS = {
+      'Creach':{classes:['Creach'], subjects:['NUMBER WORK', 'LETTER WORK', 'SOCIAL HABIT', 'RHYMES', 'WRITING', 'CREATIVE ARTS', 'ELEMENTARY SCIENCE', 'CURRENT AFFAIRS', 'C.R.S', 'HEALTH HABIT', 'SPELLINGS', 'COMPUTER STUDIES', 'CRAFT', 'VERBAL REASONING', 'QUANTITATIVE REASONING'] },
+      'PreNursery':{classes:['PreNursery'], subjects:['NUMBER WORK', 'LETTER WORK', 'SOCIAL HABIT', 'RHYMES', 'WRITING', 'CREATIVE ARTS', 'ELEMENTARY SCIENCE', 'CURRENT AFFAIRS', 'C.R.S', 'HEALTH HABIT', 'SPELLINGS', 'COMPUTER STUDIES', 'CRAFT', 'VERBAL REASONING', 'QUANTITATIVE REASONING'] },
+      'Nursery': { classes: ['Nursery 1 ', 'Nursery 2'], subjects: ['NUMBER WORK', 'LETTER WORK', 'SOCIAL HABIT', 'RHYMES', 'WRITING', 'CREATIVE ARTS', 'ELEMENTARY SCIENCE', 'CURRENT AFFAIRS', 'C.R.S', 'HEALTH HABIT', 'SPELLINGS', 'COMPUTER STUDIES', 'CRAFT', 'VERBAL REASONING', 'QUANTITATIVE REASONING'] },
+      'Primary': { classes: ['Primary 1', 'Primary 2', 'Primary 3', 'Primary 4', 'Primary 5', 'Primary 6'], subjects: ['MATHEMATICS', 'ENGLISH STUDIES', 'SPELLINGS', 'QUANTITATIVE REASONING', 'VERBAL REASONING', 'BASIC SCIENCE', 'SOCIAL STUDIES', 'CIVIC EDUCATION', 'COMPUTER STUDIES', 'P.H.E', 'AGRICULTURAL SCIENCE', 'HOME ECONOMICS', 'C.R.S', 'HAND WRITING', 'ARTS', 'CRAFTS'] },
+      'Junior Secondary': { classes: ['JSS 1', 'JSS 2', 'JSS 3'], subjects: ['MATHEMATICS', 'ENGLISH STUDIES', 'BASIC SCIENCE', 'BASIC TECHNOLOGY', 'AGRICULTURAL SCIENCE', 'BUSINESS STUDIES', 'CIVIC EDUCATION', 'P.H.E', 'C.R.S', 'SOCIAL STUDIES', 'COMPUTER STUDIES', 'SPELLINGS', 'CULTURAL & CREATIVE ARTS', 'HAND WRITING', 'CRAFTS', 'HOME ECONOMICS', 'DRAWING', 'HISTORY'] },
+      'Senior Secondary': { classes: ['SS 1', 'SS 2', 'SS 3'], subjects: ['MATHEMATICS', 'ENGLISH STUDIES', 'PHYSICS', 'CHEMISTRY', 'GEOGRAPHY', 'AGRICULTURAL SCIENCE', 'BIOLOGY', 'ECONOMICS', 'COMPUTER STUDIES', 'TOURISM', 'MARKETING'] }
+    };
+    const PSY = ['HAND WRITING', 'VERBAL FLUENCY', 'GAMES / SPORTS', 'HANDLING TOOLS', 'DRAWING / PAINTING'];
+    const EFF = ['PUNCTUALITY', 'NEATNESS', 'POLITENESS', 'HONESTY', 'COOPERATION', 'LEADERSHIP', 'HELPING OTHERS', 'EMOTIONAL STABILITY', 'HEALTH', 'ATTITUDE TO SCHOOL WORK', 'ATTENTIVENESS', 'PERSEVERANCE'];
+    let customSubjects = {};
+    let curRole = 'admin';
+    let TOKEN = localStorage.getItem('vea_token') || '';
+    let CURRENT_USER = null;
+    let ALL_STUDENTS = [];
+    let ALL_RESULTS = []; // from /api/results
+    let ALL_SCORES = [];
+
+    function changeApi() { API = document.getElementById('apiInput').value.trim(); localStorage.setItem('vea_api', API); document.getElementById('apiUrlLabel').innerText = API; alert('API changed to ' + API + ' - Please login again'); logout(); }
+    function logout() { localStorage.removeItem('vea_token'); location.reload(); }
+    function showMsg(msg, type = 'info') { document.getElementById('globalMsg').innerHTML = `<div class="alert alert-${type} alert-dismissible fade show">${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`; }
+      //===============================promote class================================
+      async function promoteWholeClass(){
+  const fromClass = document.getElementById('promoteFrom').value;
+  const toClass = document.getElementById('promoteTo').value;
+  if(!fromClass || !toClass) return alert('Please select From and To class');
+  if(!confirm(`Promote ALL students from ${fromClass} to ${toClass}?`)) return;
+
+  const res = await fetch('/api/admin/promote-class', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ fromClass, toClass })
+  });
+  const data = await res.json();
+  alert(`Success! ${data.modified || ''} students promoted to ${toClass}`);
+  loadAll(); // your app uses loadAll() - keep it for now
+}
+
+        async function checkResultByPin(){
+  var pin = document.getElementById('parentPin').value.trim();
+  var out = document.getElementById('parentResult');
+  if(!pin) return alert('Enter PIN');
+  out.innerHTML = 'Checking...';
+  try{
+    var res = await fetch(API + '/public/result/' + pin);
+    var d = await res.json();
+    if(!res.ok){ out.innerHTML = '<div class="alert alert-danger">' + d.message + '</div>'; return; }
+    var html = '<div class="card p-3"><h4>' + d.student.name + '</h4>'
+      + '<p>Class: ' + d.student.class + ' (' + d.student.section + ')<br>'
+      + 'PIN: ' + d.student.pin + ' | Status: Approved ✅</p><hr>';
+    if(!d.scores.length) html += 'No scores yet.';
+    for(var i=0; i<d.scores.length; i++){
+      var s = d.scores[i];
+      html += '<div class="d-flex justify-content-between border-bottom py-1"><span>' + (s.subject || 'Subject') + '</span><b>' + (s.total || s.score || 0) + '</b></div>';
+    }
+    html += '</div>';
+    out.innerHTML = html;
+  } catch(e){ out.innerHTML = 'Failed. Is node server.js running?'; }
+}
+
+
+    // ---- API HELPER ----
+    async function api(path, method = 'GET', body = null) {
+      let opts = { method, headers: { 'Content-Type': 'application/json' } };
+      if (TOKEN) opts.headers.Authorization = 'Bearer ' + TOKEN;
+      if (body) opts.body = JSON.stringify(body);
+      let res = await fetch(API + path, opts);
+      let data = await res.json().catch(() => ({ message: 'No response from server' }));
+      if (!res.ok) throw new Error(data.message || 'Request failed');
+      return data;
+    }
+
+    async function checkBackend(){
+  const apiEl = document.getElementById('apiStatus');
+  const badgeEl = document.getElementById('backendBadge');
+  try{
+    let r = await fetch(API + '/health');
+    let d = await r.json();
+    if (apiEl) {
+      apiEl.innerHTML = '✅ Backend Connected: ' + (d.database || 'OK');
+      apiEl.className = 'alert alert-success small mt-3 mb-0';
+    }
+    if (badgeEl) badgeEl.innerText = '● Backend: Connected';
+  } catch(e){
+    if (apiEl) {
+      apiEl.innerHTML = '❌ Backend NOT connected. Is <b>node server.js</b> running?';
+      apiEl.className = 'alert alert-danger small mt-3 mb-0';
+    }
+    if (badgeEl) badgeEl.innerText = '● Backend: OFFLINE';
+  }
+}
+checkBackend();
+
+
+    async function seedNow() {
+      try { let d = await api('/auth/seed', 'POST', {}); document.getElementById('seedMsg').innerText = '✅ ' + d.message; }
+      catch (e) { document.getElementById('seedMsg').innerText = '❌ ' + e.message; }
+    }
+
+    function pickRole(el) { document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); let r = el.dataset.role; let m = { admin: ['admin@school.com', 'admin123'], teacher: ['teacher@school.com', 'teacher123'], parent: ['parent@school.com', 'parent123'] }; document.getElementById('email').value = m[r][0]; document.getElementById('pass').value = m[r][1]; }
+
+    async function login() {
+      let role = document.querySelector('.role-btn.active').dataset.role;
+      let email = document.getElementById('email').value.trim();
+      let password = document.getElementById('pass').value;
+      document.getElementById('err').innerText = '';
+      try {
+        let data = await api('/auth/login', 'POST', { email, password, role });
+        TOKEN = data.token; CURRENT_USER = data.user; curRole = data.user.role;
+        localStorage.setItem('vea_token', TOKEN);
+        document.getElementById('loginPage').classList.add('hidden');
+        document.getElementById('app').classList.remove('hidden');
+        document.getElementById('roleBadge').innerText = curRole.toUpperCase() + ' PORTAL';
+        document.getElementById('who').innerText = data.user.email + ' • ' + curRole;
+        applyPerm();
+        await loadAll();
+        go(curRole === 'parent' ? 'parent' : 'dashboard');
+      } catch (e) { document.getElementById('err').innerText = e.message; }
+    }
+
+    function applyPerm() {
+      document.querySelectorAll('#menu a').forEach(a => {
+        let p = a.dataset.p;
+        if (curRole === 'parent') a.style.display = (p === 'parent' || p === 'sheet') ? 'flex' : 'none';
+        else if (curRole === 'teacher') a.style.display = ['approvals', 'teachers', 'settings', 'addStudent'].includes(p) ? 'none' : 'flex';
+        else a.style.display = 'flex';
+      });
+      if (curRole === 'parent') setTimeout(() => alert('Parent: You can ONLY view APPROVED results.'), 400);
+      if (curRole === 'teacher') setTimeout(() => alert('Teacher: Enter scores & view results only. You cannot approve.'), 400);
+    }
+
+    // PARENT CHECK WITH PIN - NO EMAIL/PASSWORD NEEDED
+async function checkResultByPin(){
+  var pin = document.getElementById('parentPin').value.trim();
+  var out = document.getElementById('parentResult');
+  if(!pin) return alert('Enter PIN');
+  out.innerHTML = 'Checking...';
+  try{
+    var res = await fetch(API + '/public/result/' + pin);
+    var d = await res.json();
+    if(!res.ok){ out.innerHTML = '<div class="alert alert-danger">' + d.message + '</div>'; return; }
+    var html = '<div class="card p-3"><h4>' + d.student.name + '</h4>'
+      + '<p>Class: ' + d.student.class + ' (' + d.student.section + ')</p><hr>';
+    for(var i=0; i<d.scores.length; i++){
+      var s = d.scores[i];
+      html += '<div class="d-flex justify-content-between border-bottom py-1"><span>' + (s.subject || 'Subject') + '</span><b>' + (s.total || 0) + '</b></div>';
+    }
+    html += '</div>';
+    out.innerHTML = html;
+  } catch(e){ out.innerHTML = 'Failed. Is node server.js running?'; }
+}
+
+
+    function go(p, el) {
+      if (curRole === 'parent' && !['parent', 'sheet'].includes(p)) { alert('⛔ Access Denied: Parents can only view approved results.'); return; }
+      if (curRole === 'teacher' && ['approvals', 'teachers', 'settings', 'addStudent'].includes(p)) { alert('⛔ Access Denied.'); return; }
+      document.querySelectorAll('.page').forEach(x => x.classList.add('hidden'));
+      document.getElementById('p-' + p).classList.remove('hidden');
+      document.getElementById('title').innerText = p;
+      document.querySelectorAll('#menu a').forEach(a => a.classList.remove('active')); if (el) el.classList.add('active');
+      if (p === 'sheet') renderSheet();
+      if (p === 'parent') renderParent();
+    }
+
+    // ---- LOAD ALL FROM MONGODB ----
+    async function loadAll() {
+      try {
+        if (curRole === 'parent') {
+          // Parent: try to load approved results via /results (will be blocked if not approved - backend handles)
+          // We load students via results endpoint logic: parent cannot call /students, so we show parent view only
+          await renderParent();
+          return;
+        }
+        // Admin / Teacher
+        const [s, r, sc] = await Promise.all([
+        api('/students?limit=500'),
+        api('/results').catch(()=>[]),
+      api('/scores').catch(()=>[])
+          ]);
+        ALL_STUDENTS = s; ALL_RESULTS = r; ALL_SCORES = sc;
+        renderDashboard(); renderStudentsOnly(); renderScoresTable(); renderResultsList();
+
+        /*ALL_STUDENTS = await api('/students');
+        try { ALL_RESULTS = await api('/results'); } catch (e) { ALL_RESULTS = []; }
+        try { ALL_SCORES = await api('/scores'); } catch (e) { ALL_SCORES = []; }
+        renderDashboard(); renderStudentsOnly(); renderScoresTable(); renderResultsList(); renderApprovals(); renderPositions();*/
+        // Fill dropdowns
+        let opts = ALL_STUDENTS.map(s => `<option value="${s._id}">${s.name} - ${s.className}</option>`).join('');
+        document.getElementById('scStu').innerHTML = opts;
+        document.getElementById('sheetSel').innerHTML = opts;
+        updateScoreSubject();
+      } catch (e) { showMsg('Load error: ' + e.message, 'danger'); }
+    }
+    
+
+    function renderDashboard() {
+      document.getElementById('s1').innerText = ALL_STUDENTS.length;
+      document.getElementById('s2').innerText = ALL_RESULTS.filter(r => r.count > 0).length;
+      document.getElementById('s3').innerText = ALL_STUDENTS.filter(s => !s.isApproved).length;
+      document.getElementById('s4').innerText = ALL_STUDENTS.filter(s => s.isApproved).length;
+      let top = [...ALL_RESULTS].sort((a, b) => b.total - a.total).slice(0, 5);
+      document.getElementById('top').innerHTML = top.length ? top.map(x => `<div class="d-flex justify-content-between border-bottom py-2"><span><img src="${x.student.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(x.student.name)}" class="avatar me-2" style="width:32px;height:32px"> ${x.student.name}</span><b>${x.total} pts • #${x.position}</b></div>`).join('') : 'No scores yet. Teacher should enter scores.';
+    }
+
+    function renderStudentsOnly() {
+      let q = (document.getElementById('search')?.value || '').toLowerCase();
+      document.getElementById('stuTbl').innerHTML = ALL_STUDENTS.filter(s => (s.name + s.className).toLowerCase().includes(q)).map(s => `<tr><td><img src="${s.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(s.name)}" class="avatar"></td><td>${s.name}</td><td>${s.className} / ${s.section}</td><td>${s.admNo}</td><td><b style="color:#d97706">${s.pin || '—'}</b></td><td>${s.isApproved ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-warning text-dark">Pending</span>'}</td><td><button class="btn btn-sm btn-primary" onclick="viewRes('${s._id}')">View Result</button> <button class="btn btn-sm btn-danger" onclick="delStu('${s._id}')">Del</button><button class="btn btn-sm btn-danger" onclick="editScores('${s._id}')">Edit Score</button></td></tr>`).join('') || '<tr><td colspan="6" class="text-center">No students yet. Add one.</td></tr>';
+    }
+
+    function updateClassOpts() { let sec = document.getElementById('nSection').value; document.getElementById('nClass').innerHTML = SECTIONS[sec].classes.map(c => `<option>${c}</option>`).join(''); }
+    function renderSub() { let sec = document.getElementById('subSection').value; let list = [...(SECTIONS[sec]?.subjects || []), ...(customSubjects[sec] || [])]; document.getElementById('subList').innerHTML = list.map((s, i) => `<div class="border rounded p-2 mb-1">${i + 1}. ${s}</div>`).join(''); }
+    function addSub() { let sec = document.getElementById('subSection').value; let v = document.getElementById('newSub').value.trim().toUpperCase(); if (v) { if (!customSubjects[sec]) customSubjects[sec] = []; customSubjects[sec].push(v); renderSub(); document.getElementById('newSub').value = ''; } }
+    function updateScoreSubject() { let sid = document.getElementById('scStu').value; let st = ALL_STUDENTS.find(s => s._id === sid); let sec = st ? st.section : 'Junior Secondary'; let list = [...(SECTIONS[sec]?.subjects || []), ...(customSubjects[sec] || [])]; document.getElementById('scSub').innerHTML = list.map(s => `<option>${s}</option>`).join(''); }
+    document.getElementById('scStu')?.addEventListener('change', updateScoreSubject);
+
+    function photoFile(e) { let r = new FileReader(); r.onload = () => document.getElementById('prev').src = r.result; r.readAsDataURL(e.target.files[0]); }
+    async function openCam() { let v = document.getElementById('cam'); v.classList.remove('hidden'); document.getElementById('snapBtn').classList.remove('hidden'); try { v.srcObject = await navigator.mediaDevices.getUserMedia({ video: true }); } catch (e) { alert('Camera not allowed: ' + e.message); } }
+    function snap() { let v = document.getElementById('cam'); let c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.7); v.srcObject.getTracks().forEach(t => t.stop()); v.classList.add('hidden'); document.getElementById('snapBtn').classList.add('hidden'); }
+
+    async function saveStu() {
+      let name = document.getElementById('nName').value.trim();
+      let adm = document.getElementById('admissionNo').value.trim();
+      if (!name || !adm) return alert('Name and Admission No required');
+      let btn = document.getElementById('saveStuBtn'); btn.disabled = true; btn.innerText = 'Saving...';
+      try {
+        let photo = document.getElementById('prev').src;
+        if (photo.includes('ui-avatars')) photo = '';
+        let data = await api('/students', 'POST', { name, section: document.getElementById('nSection').value, className: document.getElementById('nClass').value, gender: document.getElementById('nGender').value, admNo: adm, parentPhone: document.getElementById('nPhone').value, photo, opened: +document.getElementById('nOpened').value || 60, present: +document.getElementById('nPresent').value || 0, term: '1st Term', session: '2026/2027' });
+        showMsg('✅ Student saved to MongoDB: ' + data.name, 'success');
+        document.getElementById('nName').value = ''; document.getElementById('admissionNo').value = '';
+         go('students');
+      } catch (e) { alert('Save failed: ' + e.message); }
+      btn.disabled = false; btn.innerText = 'SAVE TO MONGODB';
+    }
+                                                                                                                                                                                                                                                                                   `   `                                                                                                                                                                                                                                                                                                  
+    async function delStu(id) { if (!confirm('Delete this student?')) return; try { await api('/students/' + id, 'DELETE'); showMsg('Student deleted', 'warning'); 
+    ALL_STUDENTS = ALL_STUDENTS.filter(s => s.id !== id);
+     ALL_SCORES = ALL_SCORES.filter(s => s.student !== id);
+      renderStudentsOnly(); renderScoresTable(); 
+      renderDashboard(); 
+    } catch (e) { alert(e.message); } }
+                                                                                                                                                                                                           
+    async function saveScore() {                                                                                                                                                                                                                                                                                                                      
+      let sid = document.getElementById('scStu').value, subj = document.getElementById('scSub').value, test = +document.getElementById('scTest').value || 0, exam = +document.getElementById('scExam').value || 0;
+      if (test > 40 || exam > 60) return alert('Test max 40, Exam max 60');
+      let btn = document.getElementById('saveScoreBtn'); btn.disabled = true; btn.innerText = 'Saving...';
+      try {
+        let d = await api('/scores', 'POST', { student: sid, subject: subj, test, exam, term: '1st Term', session: '2025/2026' });                
+        document.getElementById('scMsg').innerText = '✅ Saved! Total ' + (test + exam) + ' Grade ' + d.score.grade + ' - Needs Admin Approval again.';
+        /*ALL_SCORES.push(d); renderScoresTable();renderDashboard();*/
+        ALL_SCORES=await api('/scores?limit=500');renderScoresTable(); renderDashboard();
+        
+        /*await loadAll();*/
+      } catch (e) { alert('Save score failed: ' + e.message); }
+      btn.disabled = false; btn.innerText = 'Save';
+    }                                                                                                                            
+    function renderScoresTable() {
+      var html = '';
+      for (var i = 0; i < ALL_SCORES.length; i++) { var x = ALL_SCORES[i]; var name = 'Student'; if (x.student && x.student.name) name = x.student.name; html += '<tr><td>' + name + '</td><td>' + 'Total' + '</td><td>' + x.test + '</td><td>' + x.exam + '</td><td>' + x.total + '</td><td>' + x.grade + '</td><td>' + x.remark + '</td></tr>'; }
+      document.getElementById('scTbl').innerHTML = html || '<tr><td colspan="7" class="text-center">No scores yet</td></tr>';
+    }
+    //======================renderResult=================================
+   function renderResultsList(){
+  var html = '';
+  for(var i = 0; i < ALL_RESULTS.length; i++){ var x = ALL_RESULTS[i]; var st = x.student.name;
+    var badge = x.isApproved ?
+    '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-warning text-dark">Pending</span>';
+    var approveBtn = x.isApproved ?
+    '<button class="btn btn-sm btn-warning me-1" onclick="toggleAp(\'' + x.student._id + '\', false)">Unapprove</button>' :
+    '<button class="btn btn-sm btn-success me-1" onclick="toggleAp(\'' + x.student._id + '\', true)">Approve</button>';
+    html += '<div class="d-flex justify-content-between border-bottom py-2"><span>' +
+    st + ' - Total ' + x.total +
+    ' - Avg ' + x.average +
+    ' - Pos #' + x.position +
+    ' - PIN: <b>' + (x.student.pin || x.pin || 'No PIN') + '</b>' +
+    '</span><span>' + badge + ' ' + approveBtn +
+    '<button class="btn btn-sm btn-primary" onclick="viewRes(\'' + x.student._id + '\')">Print</button></span></div>'; }
+    document.getElementById('resList').innerHTML = html || 'No results yet';
+}
+
+    function renderPositions() {
+      var html = '<table class="table"><tr><th>Pos</th><th>Student</th><th>Total</th><th>Average</th></tr>';
+      for (var i = 0; i < ALL_RESULTS.length; i++) { var x = ALL_RESULTS[i]; html += '<tr><td><b>#' + x.position + '</b></td><td>' + x.student.name + '</td><td>' + x.total + '</td><td>' + x.average + '</td></tr>'; }
+      html += '</table>';
+      document.getElementById('posTbl').innerHTML = html;
+    }
+//===============================renderAprove===============================
+   async function renderApprovals(){
+  const box = document.getElementById('appList');
+  if(!box) return;
+  box.innerHTML = 'Loading...';
+  try{
+    const data = await api
+    ('/admin/approvals', 'GET');
+    if(!data || !data.length){
+      box.innerHTML = 'No pending approvals. All students approved ✅';
+      return;
+    }
+    var html = '';
+    for(var i = 0; i < data.length; i++){
+      var x = data[i];
+      html += '<div class="d-flex justify-content-between border-bottom py-2 align-items-center">'
+        + '<div><b>' + x.name + '</b> - ' + x.class + ' (' + x.section + ')<br><small>PIN: <b>' + (x.pin || 'No PIN') + '</b></small></div>'
+        + '<button class="btn btn-success btn-sm" onclick="toggleAp(\'' + x._id + '\', true)">Approve</button>'
+        + '</div>';
+    }
+    box.innerHTML = html;
+  } catch(e){
+    box.innerHTML = 'Failed to load. Is node server.js running?';
+  }
+}
+
+   async function toggleAp(id, approved){
+  if (curRole !== 'admin') return alert('Only Admin can approve!');
+  try{
+    let d = await api('/admin/approve/' + id, 'PUT', { approved: approved });
+    alert(approved ? 'Approved! Parent can now use PIN: ' + (d.pin || '') : 'Unapproved');
+    renderApprovals(); // refresh list
+  } catch(e){ alert('Failed: ' + e.message); }
+}
+
+
+    async function createUser() {
+      let name = document.getElementById('tName').value, email = document.getElementById('tEmail').value, password = document.getElementById('tPass').value, role = document.getElementById('tRole').value;
+      if (!name || !email || !password) return alert('Fill all fields');
+      try { let d = await api('/admin/create-user', 'POST', { name, email, password, role }); alert('✅ ' + d.message); } catch (e) { alert(e.message); }
+    }
+    async function viewRes(id) { document.getElementById('sheetSel').value = id; go('sheet'); await renderSheet(); }
+
+ async function editScores(id){
+  go('scores');
+  setTimeout(()=>{
+    let sel = document.getElementById('scStudent');
+    if(sel){
+      sel.value = id;
+      sel.dispatchEvent(new Event('change'));
+    }
+  }, 300);
+}
+
+    async function renderSheet() {
+      let id = document.getElementById('sheetSel').value; if (!id) return;
+      try {
+        let r = await api('/results/' + id);
+        let st = r.student; let term = document.getElementById('sheetTerm').value; let year = document.getElementById('sheetYear').value; let next = document.getElementById('sheetNext').value;
+        document.getElementById('a4SectionTitle').innerText = (st.section || '').toUpperCase() + ' SECTION EXAMINATION RESULT';
+
+
+        document.getElementById('a4Name').innerText = st.name; document.getElementById('a4Class').innerText = st.className; document.getElementById('a4Term').innerText = term; document.getElementById('a4Year').innerText = year; document.getElementById('a4Year2').innerText = year; document.getElementById('a4Next').innerText = next; document.getElementById('a4Opened').innerText = st.opened || ''; document.getElementById('a4Present').innerText = st.present || ''; document.getElementById('a4Absent').innerText = (st.opened || 0) - (st.present || 0); document.getElementById('a4Adm').innerText = st.admNo;
+        let subjects = [...(SECTIONS[st.section]?.subjects || []), ...(customSubjects[st.section] || [])];
+        let rows = subjects.map((subj, i) => { let sc = r.scores.find(x => x.subject === subj); let test = sc ? sc.test : '', exam = sc ? sc.exam : '', tot = sc ? sc.total : '', g = sc ? sc.grade : '', rem = sc ? sc.remark : ''; return `<tr><td>${i + 1}</td><td class="subj">${subj}</td><td style="text-align:center">${test}</td><td style="text-align:center">${exam}</td><td style="text-align:center;font-weight:700">${tot}</td><td style="text-align:center;font-weight:700">${g}</td><td>${rem}</td></tr>`; }).join('');
+        document.getElementById('a4Scores').innerHTML = rows;
+        document.getElementById('a4Total').innerText = r.total; document.getElementById('a4Avg').innerText = r.average; document.getElementById('a4Pos').innerText = '#' + r.position + ' of ' + r.totalStudents; document.getElementById('a4Status').innerText = r.isApproved ? 'APPROVED ✅' : 'PENDING - Waiting for Admin';
+        let psyVals = document.getElementById('psyInput').value.split(','); document.getElementById('a4Psy').innerHTML = PSY.map((p, i) => `<tr><td>${i + 1}</td><td>${p}</td><td>${(psyVals[i] || '').trim()}</td></tr>`).join('');
+        let effVals = document.getElementById('effInput').value.split(','); document.getElementById('a4Eff').innerHTML = EFF.map((e, i) => `<tr><td>${i + 1}</td><td>${e}</td><td>${(effVals[i] || '').trim()}</td></tr>`).join('');
+        document.getElementById('a4FormRemark').innerText = document.getElementById('formRemark').value; document.getElementById('a4PrinRemark').innerText = document.getElementById('prinRemark').value;
+      } catch (e) {
+        // Parent trying to view unapproved
+        document.getElementById('a4Scores').innerHTML = `<tr><td colspan="7" class="text-center text-danger p-3">${e.message}</td></tr>`;
+        document.getElementById('a4Name').innerText = 'Access Blocked';
+      }
+    }
+
+    async function renderParent() {
+      // Parent: if parent has studentId linked, show only that child. If demo parent (no studentId), try to show all APPROVED via results? Backend blocks, so we try each student via results loop is not allowed.
+      // Simplest: If parent user has studentId, fetch that one. Else show message + try to fetch via dashboard workaround: we ask backend for all students is blocked, so we show info.
+      document.getElementById('parView').innerHTML = 'Loading...';
+      try {
+        if (CURRENT_USER && CURRENT_USER.studentId) {
+          let r = await api('/results/' + CURRENT_USER.studentId);
+          document.getElementById('parView').innerHTML = `<div class="card p-3 mb-2 text-start"><div class="d-flex gap-2 align-items-center"><img src="${r.student.photo || ''}" class="avatar"><div><b>${r.student.name}</b><br><small>${r.student.className} • Total ${r.total} • Avg ${r.average} • Position #${r.position}</small></div><button class="btn btn-success btn-sm ms-auto" onclick="viewRes('${r.student._id}')">View A4 Result</button></div></div>`;
+        } else {
+          // Demo parent: no linked child - show instruction + try to load approved via admin endpoint is blocked, so show list via results if teacher/admin cached? For demo, show all approved by trying to fetch each student from ALL_STUDENTS if available (admin cached) else message
+          if (ALL_STUDENTS.length) {
+            let approved = ALL_STUDENTS.filter(s => s.isApproved);
+            document.getElementById('parView').innerHTML = approved.length ? approved.map(x => `<div class="card p-3 mb-2 text-start"><div class="d-flex gap-2 align-items-center"><img src="${x.photo || ''}" class="avatar"><div><b>${x.name}</b><br><small>${x.className} • Adm ${x.admNo}</small></div><button class="btn btn-success btn-sm ms-auto" onclick="viewRes('${x._id}')">View A4 Result</button></div></div>`).join('') : '<div class="alert alert-warning">No approved results yet. Waiting for Admin approval.</div>';
+          } else {
+            document.getElementById('parView').innerHTML = `<div class="alert alert-info">Demo Parent account has no child linked yet.<br><br><b>For real use:</b> Admin should create Parent account with <b>studentId</b> of the child. Then parent will see ONLY that child.<br><br>To test now: Login as <b>Admin</b> → Approve a student → Login as Parent → Ask Admin to link your account, OR use Admin login to view result.</div><button class="btn btn-primary" onclick="logout()">Login as Admin to Approve</button>`;
+          }
+        }
+      } catch (e) {
+        document.getElementById('parView').innerHTML = `<div class="alert alert-warning">${e.message}</div>`;
+      }
+    }
+
+    updateClassOpts(); renderSub();
+  </script>
+</body>
+
+</html>

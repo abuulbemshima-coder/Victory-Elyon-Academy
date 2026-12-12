@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Teacher - Generate Results</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body style="font-family:Arial; padding:20px; background:#f2f2f2;">
+  <div style="background:white; padding:20px; border-radius:10px; max-width:600px; margin:auto;">
+    <h2 style="text-align:center;">📚 Generate Protected Results</h2>
+    <p style="text-align:center;">For WhatsApp Parents Group</p>
+    <div id="classList">Loading...</div>
+    <div id="status" style="text-align:center; margin-top:15px; font-weight:bold; color:green;"></div>
+  </div>
+  <script>
+    async function loadClasses() {
+      const res = await fetch('/classes');
+      const classes = await res.json();
+      const list = document.getElementById('classList');
+      list.innerHTML = '';
+      classes.forEach(cls => {
+        const div = document.createElement('div');
+        div.style = 'display:flex; justify-content:space-between; align-items:center; background:#eef4ff; padding:12px; margin:10px 0; border-radius:8px;';
+        div.innerHTML = `<b>${cls}</b> <button onclick="generateZip('${cls}', this)" style="background:#1a73e8; color:white; border:none; padding:10px 15px; border-radius:6px; cursor:pointer;">Generate ${cls} ZIP</button>`;
+        list.appendChild(div);
+      });
+    }
+    async function generateZip(className, btn) {
+      const status = document.getElementById('status');
+      btn.disabled = true; btn.textContent = 'Generating...';
+      status.textContent = `Generating ${className}...`;
+      const res = await fetch(`/generate-zip/${className}`);
+      if (res.ok) {
+        status.innerHTML = `✅ ${className} Ready!<br><br><a href="/download-zip/${className}">⬇️ DOWNLOAD ${className} ZIP</a>`;
+      } else { status.textContent = '❌ Error'; }
+      btn.disabled = false; btn.textContent = `Generate ${className} ZIP`;
+    }
+    loadClasses();
+  </script>
+</body>
+</html>

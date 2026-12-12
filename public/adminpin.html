@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><title>Print Class PINs - Victory Elyon Academy</title>
+<style>
+body{font-family:Arial;padding:20px}
+h2{text-align:center;color:#d63384}
+select,button{padding:12px;margin:5px;font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{border:1px solid #000;padding:10px;text-align:left}
+th{background:#d63384;color:#fff}
+@media print{ .no-print{display:none} }
+</style></head>
+<body>
+<div class="no-print" style="text-align:center">
+  <a href="index.html" class="bi bi-speedometer2"> BACK</a>
+  <h2>VICTORY ELYON ACADEMY - CLASS PINS</h2>
+  <label>Select Class: </label>
+  <select id="classSelect"><option value="ALL">ALL CLASSES</option></select>
+  <button onclick="loadPins()">Load Students</button>
+  <button onclick="window.print()">🖨️ Print / Download PDF</button>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+let allData = {};
+async function loadPins(){
+  try{
+    const res = await fetch('/api/admin/students-by-class');
+    const data = await res.json();
+    console.log('API returned:', data);
+    // If server returned error, show it
+    if(data.error || data.message){
+      document.getElementById('printArea').innerHTML = '<h3 style="color:red;text-align:center">Error: ' + (data.error || data.message) + '<br>Check server.js - route not working</h3>';
+      return;
+    }
+    allData = data;
+    const sel = document.getElementById('classSelect');
+    const classes = Object.keys(allData).sort();
+    sel.innerHTML = '<option value="ALL">ALL CLASSES</option>' + classes.map(c=>`<option>${c}</option>`).join('');
+    render();
+  }catch(e){
+    document.getElementById('printArea').innerHTML = '<h3 style="color:red;text-align:center">Could not connect to server. Is node server.js running?</h3>';
+  }
+}
+function render(){
+  const chosen = document.getElementById('classSelect').value;
+  const classes = chosen==='ALL' ? Object.keys(allData).sort() : [chosen];
+  let html = '';
+  classes.forEach(cls=>{
+    const list = allData[cls] || [];
+    html += `<h3 style="text-align:center;margin-top:30px">VICTORY ELYON ACADEMY - ${cls.toUpperCase()} (${list.length} Students)</h3>`;
+    html += `<table><tr><th>S/N</th><th>STUDENT NAME</th><th>CLASS</th><th>PIN</th></tr>`;
+    list.forEach((s,i)=>{
+      html += `<tr><td>${i+1}</td><td>${s.name.toUpperCase()}</td><td>${s.className}</td><td><b style="font-size:18px;letter-spacing:2px">${s.pin}</b></td></tr>`;
+    });
+    html += `</table><p style="page-break-after:always"></p>`;
+  });
+  document.getElementById('printArea').innerHTML = html || '<p>No students found</p>';
+}
+document.getElementById('classSelect').addEventListener('change', render);
+loadPins();
+</script>
+
+</body></html>
