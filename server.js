@@ -183,6 +183,7 @@ app.post('/api/auth/register', async (req,res)=>{
 });
 
 // SEED - Run once to create demo accounts
+/*
 app.post('/api/auth/seed', async (req,res)=>{
   try{
     const defaults = [
@@ -202,6 +203,7 @@ app.post('/api/auth/seed', async (req,res)=>{
     res.json({ message: 'Seed done', created, login: 'admin@school.com / admin123 | teac@school.com / teac123 | pa@school.com / pa123' });
   }catch(err){ res.status(500).json({ message: err.message }); }
 });
+*/
 
 // ---- STUDENTS ----
 // Get all - Admin + Teacher only
@@ -467,7 +469,8 @@ app.get('/api/admin/dashboard', protect, allowRoles('admin','teacher'), async (r
 
 // ---- PARENT CHECK RESULT WITH PIN - NO LOGIN NEEDED ----
 // ===== PUBLIC PARENT RESULT CHECKER =====
-app.get('/api/public/result', async (req, res) => {
+
+  app.get('/api/public/result', async (req, res) => {
   try {
     const { pin, term, year } = req.query;
     if (!pin) return res.status(400).json({ error: 'Enter PIN' });
@@ -518,11 +521,25 @@ app.get('/api/public/result', async (req, res) => {
       : avg >= 60 ? 'Good performance. You can do better.'
       : avg >= 50 ? 'Fair performance. More effort needed.'
       : 'Needs more effort and attention.';
+      // Calculate Position - same class, sort by total
+      const allInClass = await Student.find({ className: student.className });
+      let ranked = [];
+      for(let c of allInClass){
+      let sc = await Score.find({ student: c._id });
+     let tot =0;
+     for (let s of sc){tot +=(s.total || 0);}
+      ranked.push({ id: c._id.toString(), total: tot });
+      }
+      ranked.sort((a,b)=> b.total - a.total);
+      const position = ranked.findIndex(r=> r.id === student._id.toString()) + 1;
+     
 
     res.json({
       
       name: student.name,
       className: student.className || student.class,
+      position:position,
+      totalStudents:allInClass.lenghth,
       pin: student.pin,
       year: result.year || year || '',
       term: result.term || term || '',
