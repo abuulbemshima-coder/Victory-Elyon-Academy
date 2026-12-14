@@ -381,8 +381,8 @@
 
   <div style="display:flex;gap:15px;margin-top:15px;font-size:12px">
     <div style="flex:1"><b>KEYS TO GRADE</b><br>A: 80-100 Distinction<br>B: 70-79 Very Good<br>C: 60-69 Credit<br>D: 50-59 Pass<br>E: 40-49 Weak Pass<br>F: 39 Below Fail</div>
-    <div style="flex:1"><b>EFFECTIVE SKILLS</b><div id="rsEffective"></div></div>
-    <div style="flex:1"><b>PSYCHOMOTOR SKILLS</b><div id="rsPsycho"></div></div>
+    <div style="flex:1"><b></b><div id="rsEffective"></div></div>
+    <div style="flex:1"><b></b><div id="rsPsycho"></div></div>
   </div>
   <p><b>Form Master's Remark:</b> <span id="rsForm"></span></p>
   <p><b>Principal's Remark:</b> <span id="rsPrin"></span></p>
@@ -419,7 +419,8 @@ async function checkResult(){
     //  document.getElementById('rsPosition').textContent = data.position ? data.position + 'out of '+ data.totalStudents + 'in class' : '';
     // Section title by class
     const c = (data.className||'').toLowerCase();
-    document.getElementById('rsSection').textContent = c.includes('sss')||c.includes('ss ')||c.includes('senior') ? 'SENIOR SECONDARY SECTION EXAMINATION RESULT' : c.includes('jss')||c.includes('junior') ? 'JUNIOR SECONDARY SECTION EXAMINATION RESULT' : 'PRIMARY SECTION EXAMINATION RESULT';
+    document.getElementById('rsSection').textContent = c.includes('prenursery')||c.includes('pre-nursery')||c.includes('nursery')||c.includes('creche')||c.includes('creach')||c.includes('kg') ? 'NURSERY SECTION EXAMINATION RESULT' : c.includes('sss')||c.includes('ss')||c.includes('senior') ? 'SENIOR SECONDARY SECTION EXAMINATION RESULT' : c.includes('jss')||c.includes('junior') ? 'JUNIOR SECONDARY SECTION EXAMINATION RESULT' : 'PRIMARY SECTION EXAMINATION RESULT';
+    // document.getElementById('rsSection').textContent = c.includes('sss')||c.includes('ss ')||c.includes('senior') ? 'SENIOR SECONDARY SECTION EXAMINATION RESULT' : c.includes('jss')||c.includes('junior') ? 'JUNIOR SECONDARY SECTION EXAMINATION RESULT' : 'PRIMARY SECTION EXAMINATION RESULT';
 
     let totalSum=0;
     document.getElementById('rsSubjects').innerHTML = data.subjects.map((s,i)=>{
