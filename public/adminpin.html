@@ -25,7 +25,10 @@ th{background:#d63384;color:#fff}
 let allData = {};
 async function loadPins(){
   try{
-    const res = await fetch('/api/admin/students-by-class');
+    const token = localStorage.getItem('vea_token') ||'';// localStorage.getItem('authToken') || localStorage.getItem('adminToken') || '';
+    const res = await fetch('/api/admin/students-by-class', { headers: { 'Authorization': 'Bearer ' + token } });
+
+    //const res = await fetch('/api/admin/students-by-class');
     const data = await res.json();
     console.log('API returned:', data);
     // If server returned error, show it
