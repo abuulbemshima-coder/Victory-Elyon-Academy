@@ -39,14 +39,15 @@ if (!MONGO_URI) {
   process.exit(1);
 }
 
-mongoose.connect(MONGO_URI)
+  mongoose.connect(MONGO_URI , {
+    serverSelectionTimeoutMS:10000,
+    socketTimeoutMS:45000,
+    maxPoolSize:10,
+  })
   .then(() => console.log('✅ MongoDB Connected Successfully'))
   .catch((err) => {
     console.log('❌ MongoDB Connection Failed:', err.message);
     console.log('Check your MONGO_URI in .env and your internet');
-    /*Student.schema.index({className: 1});
-    Student.schema.index({pin: 1});
-    Score.schema.index({student: 1});*/
   });
 
 // ============================================
@@ -114,6 +115,10 @@ ScoreSchema.pre('save', function( ){
 
 });
 const Score = mongoose.model('Score', ScoreSchema);
+StudentSchema.index({pin: 1});
+StudentSchema.index({className: 1,name: 1});
+StudentSchema.index({isApproved: 1 });
+ScoreSchema.index({student: 1, term: 1, session: 1});
 
 // ============================================
 // AUTH MIDDLEWARE - ROLE RESTRICTION
@@ -344,13 +349,48 @@ app.get('/api/scores/student/:id', protect, async (req,res)=>{
   catch(err){ res.status(500).json({ message: err.message }); }
 });
 
+
 app.get('/api/scores', protect, allowRoles('admin','teacher'), async (req,res)=>{
+  try{
+    const page = parseInt(req.query.page) || 1;
+    const limit = 100;
+    const list = await Score.find()
+      .select('student subject test exam total term session')
+      .populate('student','name className admNo')
+      .sort({ createdAt: -1 })
+      .skip((page-1)*limit).limit(limit).lean();
+    res.json(list);
+  }catch(err){ res.status(500).json({ message: err.message }); }
+});
+
+
+/*app.get('/api/scores', protect, allowRoles('admin','teacher'), async (req,res)=>{
   try{ const list = await Score.find().populate('student','name className admNo').sort({ createdAt: -1 }); res.json(list); }
   catch(err){ res.status(500).json({ message: err.message }); }
-});
+});*/
 
 // ---- RESULTS + AUTO POSITION ----
 async function buildResult(studentId){
+  const student = await Student.findById(studentId).lean();
+  if(!student) return null;
+  const scores = await Score.find({ student: student._id }).sort({ subject: 1 }).lean();
+  const total = scores.reduce((a,s)=>a + (s.total||0), 0);
+  const average = scores.length ? (total / scores.length).toFixed(1) : '0.0';
+
+  // 1 query for whole class, not 1 query per classmate
+  const classmates = await Student.find({ className: student.className }).select('_id').lean();
+  const classIds = classmates.map(c => c._id);
+  const allScores = await Score.find({ student: { $in: classIds } }).select('student total').lean();
+
+  const totals = {};
+  allScores.forEach(s => totals[s.student.toString()] = (totals[s.student.toString()]||0) + (s.total||0));
+  const ranked = Object.entries(totals).sort((a,b)=> b[1]-a[1]);
+  const position = ranked.findIndex(r => r[0] === student._id.toString()) + 1;
+
+  return { student, scores, total, average, position, totalStudents: classmates.length, isApproved: student.isApproved };
+}
+
+/*async function buildResult(studentId){
   const student = await Student.findById(studentId);
   if(!student) return null;
   const scores = await Score.find({ student: student._id }).sort({ subject: 1 });
@@ -366,7 +406,7 @@ async function buildResult(studentId){
   ranked.sort((a,b)=> b.total - a.total);
   const position = ranked.findIndex(r=> r.id === student._id.toString()) + 1;
   return { student, scores, total, average, position, totalStudents: classmates.length, isApproved: student.isApproved };
-}
+}*/
 
 app.get('/api/results/:studentId', protect, async (req,res)=>{
   try{
@@ -383,7 +423,27 @@ app.get('/api/results/:studentId', protect, async (req,res)=>{
   }catch(err){ res.status(500).json({ message: err.message }); }
 });
 
+
 app.get('/api/results', protect, allowRoles('admin','teacher'), async (req,res)=>{
+  try{
+    const students = await Student.find().select('name className isApproved').lean();
+    const ids = students.map(s => s._id);
+    const allScores = await Score.find({ student: { $in: ids } }).select('student total').lean();
+
+    const totals = {};
+    allScores.forEach(s => totals[s.student.toString()] = (totals[s.student.toString()]||0) + (s.total||0));
+
+    const results = students.map(st => ({
+      student: st,
+      total: totals[st._id.toString()]||0,
+      isApproved: st.isApproved
+    })).sort((a,b)=> b.total - a.total)
+      .map((r,i)=> ({ ...r, position: i+1 }));
+
+    res.json(results);
+  }catch(err){ res.status(500).json({ message: err.message }); }
+});
+/*app.get('/api/results', protect, allowRoles('admin','teacher'), async (req,res)=>{
   try{
     const students = await Student.find();
     let results = [];
@@ -395,7 +455,7 @@ app.get('/api/results', protect, allowRoles('admin','teacher'), async (req,res)=
     results = results.map((r,i)=> ({ ...r, position: i+1 }));
     res.json(results);
   }catch(err){ res.status(500).json({ message: err.message }); }
-});
+});*/
 
 // ---- ADMIN APPROVAL - Admin ONLY ----
 app.put('/api/admin/approve/:studentId', protect, allowRoles('admin'), async (req,res) => {
@@ -434,9 +494,28 @@ app.post('/api/admin/create-user', protect, allowRoles('admin'), async (req,res)
 
 // ===== ADMIN: GET STUDENTS GROUPED BY CLASS WITH PINS =====
 // Use this in admin panel only - DO NOT make it public
-app.get('/api/admin/students-by-class', async (req, res) => {
+app.get('/api/admin/students-by-class', protect, allowRoles('admin','teacher'), async (req, res) => {
   try {
-    const students = await Student.find({}).sort({ className: 1, name: 1 });
+    const students = await Student.find({})
+      .select('name pin gender className')
+      .sort({ className: 1, name: 1 })
+      .lean();
+    const grouped = {};
+    students.forEach(s => {
+      const cls = s.className || 'No Class';
+      if(!grouped[cls]) grouped[cls] = [];
+      grouped[cls].push({ name: s.name, pin: s.pin, gender: s.gender || '', className: cls });
+    });
+    res.json(grouped);
+  } catch(e){ res.status(500).json({ error: e.message }); }
+});
+
+
+/*app.get('/api/admin/students-by-class', async (req, res) => {
+  try {
+    const students = await Student.find({})
+    \
+    .sort({ className: 1, name: 1 });
     // Group by class
     const grouped = {};
     students.forEach(s => {
@@ -451,7 +530,7 @@ app.get('/api/admin/students-by-class', async (req, res) => {
     });
     res.json(grouped); // { "Creche": [...], "Primary 1": [...], "JSS 1": [...] }
   } catch(e){ res.status(500).json({ error: e.message }); }
-});
+});*/
 
 
 // Dashboard stats - Admin + Teacher
@@ -533,7 +612,6 @@ app.get('/api/admin/dashboard', protect, allowRoles('admin','teacher'), async (r
       ranked.sort((a,b)=> b.total - a.total);
       const position = ranked.findIndex(r=> r.id === student._id.toString()) + 1;
      
-
     res.json({
       
       name: student.name,
@@ -581,8 +659,7 @@ async function getStudentsByClass(className) {
 app.use((req,res)=> res.status(404).json({ message: 'Route not found: ' + req.method + ' ' + req.originalUrl }));
 app.use((err,req,res)=> { console.error(err); res.status(500).json({ message: 'Server error: ' + err.message }); });
 
-Student.collection.createIndex({isAprroved:1});
-Score.collection.createIndex({student:1});
+
 
 // ---- START SERVER ----
 const PORT = process.env.PORT || 5000;
