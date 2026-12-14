@@ -1192,7 +1192,7 @@ async function checkResultByPin(){
 
     function renderDashboard() {
       document.getElementById('s1').innerText = ALL_STUDENTS.length;
-      document.getElementById('s2').innerText = ALL_RESULTS.filter(r => r.count > 0).length;
+      document.getElementById('s2').innerText = ALL_RESULTS.filter(r => (r.total || 0)>0).length;
       document.getElementById('s3').innerText = ALL_STUDENTS.filter(s => !s.isApproved).length;
       document.getElementById('s4').innerText = ALL_STUDENTS.filter(s => s.isApproved).length;
       let top = [...ALL_RESULTS].sort((a, b) => b.total - a.total).slice(0, 5);
@@ -1267,7 +1267,8 @@ async function checkResultByPin(){
     '<button class="btn btn-sm btn-success me-1" onclick="toggleAp(\'' + x.student._id + '\', true)">Approve</button>';
     html += '<div class="d-flex justify-content-between border-bottom py-2"><span>' +
     st + ' - Total ' + x.total +
-    ' - Avg ' + x.average +
+    ' - Avg ' + (x.average ?? (x.scores ? (x.total / x.scores.length).toFixed(1) : (x.subjects ? (x.total / x.subjects.length).toFixed(1) : '0.0'))) +
+    //' - Avg ' + x.average +
     ' - Pos #' + x.position +
     ' - PIN: <b>' + (x.student.pin || x.pin || 'No PIN') + '</b>' +
     '</span><span>' + badge + ' ' + approveBtn +
