@@ -121,6 +121,19 @@ StudentSchema.index({className: 1,name: 1});
 StudentSchema.index({isApproved: 1 });
 ScoreSchema.index({student: 1, term: 1, session: 1});
 
+// ---- SUBJECT MODEL ----
+const SubjectSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  section: { type: String, default: 'All' },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }
+}, { timestamps: true });
+
+// Prevent duplicate subject in same section
+SubjectSchema.index({ name: 1, section: 1 }, { unique: true });
+
+const Subject = mongoose.model('Subject', SubjectSchema);
+
+
 // ============================================
 // AUTH MIDDLEWARE - ROLE RESTRICTION
 // ============================================
@@ -361,6 +374,48 @@ app.get('/api/scores', protect, allowRoles('admin','teacher'), async (req,res)=>
       .sort({ createdAt: -1 })
       .skip((page-1)*limit).limit(limit).lean();
     res.json(list);
+  }catch(err){ res.status(500).json({ message: err.message }); }
+});
+//end of api/scores
+// ---- SUBJECTS - SAVED TO MONGODB ATLAS ----
+
+// Get all custom subjects
+app.get('/api/subjects', protect, async (req,res)=>{
+  try{
+    const list = await Subject.find().sort({ name: 1 });
+    res.json(list);
+  }catch(err){ res.status(500).json({ message: err.message }); }
+});
+
+// Add new subject - Admin only
+app.post('/api/subjects', protect, allowRoles('admin'), async (req,res)=>{
+  try{
+    const { name, section } = req.body;
+    if(!name || !name.trim()) return res.status(400).json({ message: 'Subject name required' });
+
+    const cleanName = name.trim().toUpperCase();
+    const cleanSection = section || 'All';
+
+    const exists = await Subject.findOne({ name: cleanName, section: cleanSection });
+    if(exists) return res.status(400).json({ message: 'Subject already exists for this section' });
+
+    const sub = await Subject.create({
+      name: cleanName,
+      section: cleanSection,
+      createdBy: req.user._id
+    });
+    res.status(201).json(sub);
+  }catch(err){
+    if(err.code === 11000) return res.status(400).json({ message: 'Subject already exists for this section' });
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// Delete subject - Admin only
+app.delete('/api/subjects/:id', protect, allowRoles('admin'), async (req,res)=>{
+  try{
+    await Subject.findByIdAndDelete(req.params.id);
+    res.json({ message: 'Subject deleted' });
   }catch(err){ res.status(500).json({ message: err.message }); }
 });
 

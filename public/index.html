@@ -445,8 +445,74 @@ async function checkResult(){
 }
 </script>
 <style>
-@media print { body *{visibility:hidden} #resultSheet, #resultSheet *{visibility:visible} #resultSheet{position:absolute;top:0;left:0;width:100%;display:block!important} #resultSheet button{display:none} }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  body * { visibility: hidden; }
+  #resultSheet, #resultSheet * { visibility: visible; }
+  #resultSheet {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    max-height: 297mm !important;
+    overflow: hidden !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 6mm 10mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+  }
+  /* Compact everything inside */
+  #resultSheet h1, #resultSheet h2 { font-size: 34px !important; line-height: 1.15 !important; margin: 0 !important; font-weight:900 !important;letter-spacing:0.5px !important;}
+  #resultSheet h3, #resultSheet h4, #resultSheet h5 { font-size: 20px !important; margin: 3px 0 !important;font-weight:800 !important; }
+  #resultSheet p, #resultSheet div, #resultSheet span, #resultSheet td, #resultSheet th { font-size: 14px !important; line-height: 1.35 !important; }
+  #resultSheet table td, #resultSheet table th { padding: 3px 5px !important; }
+  /* ---- Neat Table with Rows & Columns ---- */
+#resultSheet table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  border: 1.5px solid #000 !important;
+  margin-top: 6px !important;
+}
+#resultSheet table th {
+  border: 1px solid #000 !important;
+  background: #e9e9e9 !important;
+  font-weight: 800 !important;
+  text-align: center !important;
+  padding: 4px 5px !important;
+}
+#resultSheet table td {
+  border: 1px solid #000 !important;
+  padding: 4px 5px !important;
+}
+#resultSheet table td:nth-child(2) {
+  text-align: left !important;
+  font-weight: 600 !important;
+}
+#resultSheet table td:nth-child(n+3) {
+  text-align: center !important;
+}
+  #resultSheet img { width: 85px !important; height: 85px !important; object-fit: contain !important; }
+
+}
+#resultSheet table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.5px solid #000;
+}
+#resultSheet table th {
+  border: 1px solid #000;
+  background: #e9e9e9;
+  text-align: center;
+}
+#resultSheet table td {
+  border: 1px solid #000;
+}
+
 </style>
+
 
 
         <p class="small text-muted mt-2">Backend: <code id="apiUrlLabel"></code> — Change in code when you deploy.</p>
@@ -658,7 +724,7 @@ async function checkResult(){
               <option>Primary</option>
               <option>Junior Secondary</option>
               <option>Senior Secondary</option>
-            </select><input id="newSub" class="form-control" placeholder="Add new subject (local only)"><button
+            </select><input id="newSub" class="form-control" placeholder="Add new subject (saved to MongoDB)"><button
               class="btn btn-primary" onclick="addSub()">Add</button></div>
           <div id="subList"></div>
         </div>
@@ -1161,6 +1227,7 @@ async function checkResultByPin(){
 
     // ---- LOAD ALL FROM MONGODB ----
     async function loadAll() {
+      loadCustomSubjects();
       try {
         if (curRole === 'parent') {
           // Parent: try to load approved results via /results (will be blocked if not approved - backend handles)
@@ -1205,8 +1272,47 @@ async function checkResultByPin(){
     }
 
     function updateClassOpts() { let sec = document.getElementById('nSection').value; document.getElementById('nClass').innerHTML = SECTIONS[sec].classes.map(c => `<option>${c}</option>`).join(''); }
-    function renderSub() { let sec = document.getElementById('subSection').value; let list = [...(SECTIONS[sec]?.subjects || []), ...(customSubjects[sec] || [])]; document.getElementById('subList').innerHTML = list.map((s, i) => `<div class="border rounded p-2 mb-1">${i + 1}. ${s}</div>`).join(''); }
-    function addSub() { let sec = document.getElementById('subSection').value; let v = document.getElementById('newSub').value.trim().toUpperCase(); if (v) { if (!customSubjects[sec]) customSubjects[sec] = []; customSubjects[sec].push(v); renderSub(); document.getElementById('newSub').value = ''; } }
+    // Load custom subjects from MongoDB Atlas
+async function loadCustomSubjects() {
+  try {
+    const list = await api('/subjects', 'GET');
+    customSubjects = {};
+    list.forEach(s => {
+      const sec = s.section || 'All';
+      if (!customSubjects[sec]) customSubjects[sec] = [];
+      customSubjects[sec].push(s.name);
+    });
+    renderSub();
+    if (typeof updateScoreSubject === 'function') updateScoreSubject();
+  } catch(e) {
+    console.log('Could not load subjects:', e.message);
+  }
+}
+function renderSub() {
+  let sec = document.getElementById('subSection').value;
+  let list = [...(SECTIONS[sec]?.subjects || []), ...(customSubjects[sec] || [])];
+  document.getElementById('subList').innerHTML = list.map((s, i) => `<div class="border rounded p-2 mb-1">${i + 1}. ${s}</div>`).join('');
+}
+
+async function addSub() {
+  let sec = document.getElementById('subSection').value;
+  let v = document.getElementById('newSub').value.trim().toUpperCase();
+  if (!v) return alert('Enter subject name');
+
+  let list = [...(SECTIONS[sec]?.subjects || []), ...(customSubjects[sec] || [])];
+  if (list.includes(v)) return alert('Subject already exists');
+
+  try {
+    await api('/subjects', 'POST', { name: v, section: sec });
+    await loadCustomSubjects();
+    document.getElementById('newSub').value = '';
+    alert('Subject saved to MongoDB ✅');
+  } catch(e) {
+    alert('❌ Could not save: ' + e.message);
+  }
+}
+    // function renderSub() { let sec = document.getElementById('subSection').value; let list = [...(SECTIONS[sec]?.subjects || []), ...(customSubjects[sec] || [])]; document.getElementById('subList').innerHTML = list.map((s, i) => `<div class="border rounded p-2 mb-1">${i + 1}. ${s}</div>`).join(''); }
+    // function addSub() { let sec = document.getElementById('subSection').value; let v = document.getElementById('newSub').value.trim().toUpperCase(); if (v) { if (!customSubjects[sec]) customSubjects[sec] = []; customSubjects[sec].push(v); renderSub(); document.getElementById('newSub').value = ''; } }
     function updateScoreSubject() { let sid = document.getElementById('scStu').value; let st = ALL_STUDENTS.find(s => s._id === sid); let sec = st ? st.section : 'Junior Secondary'; let list = [...(SECTIONS[sec]?.subjects || []), ...(customSubjects[sec] || [])]; document.getElementById('scSub').innerHTML = list.map(s => `<option>${s}</option>`).join(''); }
     document.getElementById('scStu')?.addEventListener('change', updateScoreSubject);
 
