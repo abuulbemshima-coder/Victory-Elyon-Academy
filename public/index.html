@@ -418,8 +418,11 @@ async function checkResult(){
     var posEl = document.getElementById('rsPosition'); if(posEl) posEl.textContent = data.position ? (data.totalStudents? data.position + 'out of ' + data.totalStudents +'in class' : data.position):'';
     //  document.getElementById('rsPosition').textContent = data.position ? data.position + 'out of '+ data.totalStudents + 'in class' : '';
     // Section title by class
-    const c = (data.className||'').toLowerCase();
-    document.getElementById('rsSection').textContent = c.includes('prenursery')||c.includes('pre-nursery')||c.includes('nursery')||c.includes('creche')||c.includes('creach')||c.includes('kg') ? 'NURSERY SECTION EXAMINATION RESULT' : c.includes('sss')||c.includes('ss')||c.includes('senior') ? 'SENIOR SECONDARY SECTION EXAMINATION RESULT' : c.includes('jss')||c.includes('junior') ? 'JUNIOR SECONDARY SECTION EXAMINATION RESULT' : 'PRIMARY SECTION EXAMINATION RESULT';
+      const c = (data.className||'').toLowerCase().trim();
+      document.getElementById('rsSection').textContent = c.startsWith('jss') || c.includes('junior') ? 'JUNIOR SECONDARY SECTION EXAMINATION RESULT' : c.startsWith('ss') || c.includes('senior') ? 'SENIOR SECONDARY SECTION EXAMINATION RESULT' : c.includes('nursery') || c.includes('creach') || c.includes('kg') ? 'NURSERY SECTION EXAMINATION RESULT' : 'PRIMARY SECTION EXAMINATION RESULT';
+
+    // const c = (data.className||'').toLowerCase();
+    // document.getElementById('rsSection').textContent = c.includes('prenursery')||c.includes('pre-nursery')||c.includes('nursery')||c.includes('creche')||c.includes('creach')||c.includes('kg') ? 'NURSERY SECTION EXAMINATION RESULT' : c.includes('sss')||c.includes('ss')||c.includes('senior') ? 'SENIOR SECONDARY SECTION EXAMINATION RESULT' : c.includes('jss')||c.includes('junior') ? 'JUNIOR SECONDARY SECTION EXAMINATION RESULT' : 'PRIMARY SECTION EXAMINATION RESULT';
     // document.getElementById('rsSection').textContent = c.includes('sss')||c.includes('ss ')||c.includes('senior') ? 'SENIOR SECONDARY SECTION EXAMINATION RESULT' : c.includes('jss')||c.includes('junior') ? 'JUNIOR SECONDARY SECTION EXAMINATION RESULT' : 'PRIMARY SECTION EXAMINATION RESULT';
 
     let totalSum=0;
@@ -494,7 +497,7 @@ async function checkResult(){
 #resultSheet table td:nth-child(n+3) {
   text-align: center !important;
 }
-  #resultSheet img { width: 85px !important; height: 85px !important; object-fit: contain !important; }
+  #resultSheet img { width: 45px !important; height: 45px !important; object-fit: contain !important; }
 
 }
 #resultSheet table {
@@ -1348,7 +1351,7 @@ async function addSub() {
       if (test > 40 || exam > 60) return alert('Test max 40, Exam max 60');
       let btn = document.getElementById('saveScoreBtn'); btn.disabled = true; btn.innerText = 'Saving...';
       try {
-        let d = await api('/scores', 'POST', { student: sid, subject: subj, test, exam, term: '1st Term', session: '2025/2026' });                
+        let d = await api('/scores', 'POST', { student: sid, subject: subj, test, exam, term: '1st Term', session: '2026/2027' });                
         document.getElementById('scMsg').innerText = '✅ Saved! Total ' + (test + exam) + ' Grade ' + d.score.grade + ' - Needs Admin Approval again.';
         /*ALL_SCORES.push(d); renderScoresTable();renderDashboard();*/
         ALL_SCORES=await api('/scores?limit=500');renderScoresTable(); renderDashboard();
