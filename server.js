@@ -337,6 +337,31 @@ app.delete('/api/students/:id', protect, allowRoles('admin'), async (req,res)=>{
   }catch(err){ res.status(500).json({ message: err.message }); }
 });
 
+// Promote whole class - Admin only
+app.post('/api/admin/promote-class', protect, allowRoles('admin'), async (req,res)=>{
+  try{
+    const { fromClass, toClass } = req.body;
+    if(!fromClass || !toClass) return res.status(400).json({ message: 'From and To class required' });
+    if(fromClass.trim() === toClass.trim()) return res.status(400).json({ message: 'From and To cannot be same' });
+
+    // Update section automatically
+  let update = { className: toClass.trim() };
+if(['Creche','Creche'].includes(toClass.trim())) update.section = 'Creche';
+else if(toClass.trim() === 'PreNursery') update.section = 'PreNursery';
+else if(['Nursery 1','Nursery 2'].includes(toClass.trim())) update.section = 'Nursery';
+else if(['Primary 1','Primary 2','Primary 3','Primary 4','Primary 5'].includes(toClass.trim())) update.section = 'Primary';
+else if(['JSS 1','JSS 2','JSS 3'].includes(toClass.trim())) update.section = 'Junior Secondary';
+else if(['SS 1','SS 2','SS 3'].includes(toClass.trim())) update.section = 'Senior Secondary';
+else if(toClass.trim() === 'Graduated') update.status = 'Graduated';
+
+const result = await Student.updateMany(
+  { className: fromClass.trim() },
+  { $set: update }
+);
+    res.json({ modified: result.modifiedCount, message: `${result.modifiedCount} students promoted` });
+  }catch(err){ res.status(500).json({ message: err.message }); }
+});
+
 // ---- SCORES ----
 // Teacher enters score - Teacher + Admin only, Parent BLOCKED
 app.post('/api/scores', protect, allowRoles('admin','teacher'), async (req,res)=>{

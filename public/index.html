@@ -610,37 +610,37 @@ async function checkResult(){
       <option value="">Select</option>
           <option>Creche</option>
           <option>PreNursery </option>
-          <option>Nursery 1</option>
-          <option>Nursery 2</option>
-          <option>Primary 1</option>
-          <option>Primary 2</option>
-          <option>Primary 3</option>
-          <option>Primary 4</option>
-          <option>Primary 5</option>
-          <option>JSS 1</option>
-          <option>JSS 2</option>
-          <option>JSS 3</option>
-          <option>SS 1</option>
-          <option>SS 2</option>
-          <option>SS 3</option>
+          <option>Nursery1</option>
+          <option>Nursery2</option>
+          <option>Primary1</option>
+          <option>Primary2</option>
+          <option>Primary3</option>
+          <option>Primary4</option>
+          <option>Primary5</option>
+          <option>JSS1</option>
+          <option>JSS2</option>
+          <option>JSS3</option>
+          <option>SS1</option>
+          <option>SS2</option>
+          <option>SS3</option>
         </select>
         <span>To:</span>
         <select id="promoteTo" class="form-select" style="width:150px;">
           <option value="">Select</option>
            <option>PreNursery</option>
-          <option>Nursery 1 </option>
-          <option> Nursery 2</option>
-          <option>Primary 1</option>
-          <option>Primary 2</option>
-          <option>Primary 3</option>
-          <option>Primary 4</option>
-          <option>Primary 5</option>
-          <option>JSS 1</option>
-          <option>JSS 2</option>
-          <option>JSS 3</option>
-          <option>SS 1</option>
-          <option>SS 2</option>
-          <option>SS 3</option>
+          <option>Nursery1 </option>
+          <option> Nursery2</option>
+          <option>Primary1</option>
+          <option>Primary2</option>
+          <option>Primary3</option>
+          <option>Primary4</option>
+          <option>Primary5</option>
+          <option>JSS1</option>
+          <option>JSS2</option>
+          <option>JSS3</option>
+          <option>SS1</option>
+          <option>SS2</option>
+          <option>SS3</option>
           <option>Graduated</option>
         </select>
         <button onclick="promoteWholeClass()" class="btn btn-success">Promote Whole Class ⬆️</button>
@@ -689,7 +689,7 @@ async function checkResult(){
                 
               <div class="col-md-3"><label>Section</label><select id="nSection" class="form-select"
                   onchange="updateClassOpts()">
-                   <option>Creach</option>
+                   <option>Creche</option>
                     <option>PreNursery</option>
                   <option>Nursery</option>
                   <option>Primary</option>
@@ -710,7 +710,10 @@ async function checkResult(){
               <div class="col-md-6"><label>Times Present</label><input id="nPresent" type="number" class="form-control"
                   value="58"></div>
               <div class="col-12"><button onclick="saveStu()" class="btn btn-success w-100 py-2 fw-bold"
-                  id="saveStuBtn">SAVE TO MONGODB</button></div>
+                  id="saveStuBtn">SAVE TO MONGODB</button><button onclick="cancelEdit()" class="btn btn-secondary py-2 fw-bold hidden"
+                  id="cancelEditBtn"> CANCEL
+                  </button>
+                </div>
             </div>
           </div>
         </div>
@@ -1086,7 +1089,60 @@ async function checkResult(){
     function logout() { localStorage.removeItem('vea_token'); location.reload(); }
     function showMsg(msg, type = 'info') { document.getElementById('globalMsg').innerHTML = `<div class="alert alert-${type} alert-dismissible fade show">${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`; }
       //===============================promote class================================
-      async function promoteWholeClass(){
+
+  async function promoteWholeClass(){
+  const fromClass = document.getElementById('promoteFrom').value.trim();
+  const toClass = document.getElementById('promoteTo').value.trim();
+  if(!fromClass || !toClass) return alert('Please select From and To class');
+  if(fromClass === toClass) return alert('From and To cannot be the same class');
+  if(!confirm(`Promote ALL students from ${fromClass} to ${toClass}? This cannot be undone easily.`)) return;
+  try{
+    const data = await api('/admin/promote-class', 'POST', { fromClass, toClass });
+    alert(`Success! ${data.modified ?? data.modifiedCount ?? 0} students promoted from ${fromClass} to ${toClass}`);
+    loadAll();
+  }catch(e){ alert('Promote failed: ' + e.message); }
+}
+
+const NEXT_CLASS = {
+  'Creche':'PreNursery', 'PreNursery':'Nursery 1',
+  'Nursery 1':'Nursery 2', 'Nursery 2':'Primary 1',
+  'Primary 1':'Primary 2', 'Primary 2':'Primary 3',
+  'Primary 3':'Primary 4', 'Primary 4':'Primary 5',
+  'Primary 5':'JSS 1', 'JSS 1':'JSS 2', 'JSS 2':'JSS 3',
+  'JSS 3':'SS 1', 'SS 1':'SS 2', 'SS 2':'SS 3', 'SS 3':'Graduated'
+};
+const NEXT_SECTION = {
+  'PreNursery':'PreNursery', 'Nursery 1':'Nursery', 'Nursery 2':'Nursery',
+  'Primary 1':'Primary', 'Primary 2':'Primary', 'Primary 3':'Primary',
+  'Primary 4':'Primary', 'Primary 5':'Primary',
+  'JSS 1':'Junior Secondary', 'JSS 2':'Junior Secondary', 'JSS 3':'Junior Secondary',
+  'SS 1':'Senior Secondary', 'SS 2':'Senior Secondary', 'SS 3':'Senior Secondary'
+};
+
+async function promoteOneStudent(id){
+  const s = ALL_STUDENTS.find(x => x._id === id || x.id === id);
+  if(!s) return alert('Student not found');
+  const currentClass = (s.className || '').trim();
+  const NEXT_CLASS = {
+    'Creche':'PreNursery', 'PreNursery':'Nursery 1',
+    'Nursery 1':'Nursery 2', 'Nursery 2':'Primary 1',
+    'Primary 1':'Primary 2', 'Primary 2':'Primary 3',
+    'Primary 3':'Primary 4', 'Primary 4':'Primary 5',
+    'Primary 5':'JSS 1', 'JSS 1':'JSS 2', 'JSS 2':'JSS 3',
+    'JSS 3':'SS 1', 'SS 1':'SS 2', 'SS 2':'SS 3', 'SS 3':'Graduated'
+  };
+  const toClass = NEXT_CLASS[currentClass];
+  if(!toClass) return alert('No next class for ' + currentClass);
+  if(!confirm('Promote ' + s.name + ' from ' + currentClass + ' to ' + toClass + '?')) return;
+  try{
+    await api('/students/' + id, 'PUT', { className: toClass });
+    alert(s.name + ' promoted to ' + toClass);
+    loadAll();
+  }catch(e){ alert('Promote failed: ' + e.message); }
+}
+
+
+  /*async function promoteWholeClass(){
   const fromClass = document.getElementById('promoteFrom').value;
   const toClass = document.getElementById('promoteTo').value;
   if(!fromClass || !toClass) return alert('Please select From and To class');
@@ -1100,7 +1156,7 @@ async function checkResult(){
   const data = await res.json();
   alert(`Success! ${data.modified || ''} students promoted to ${toClass}`);
   loadAll(); // your app uses loadAll() - keep it for now
-}
+}*/
 
         async function checkResultByPin(){
   var pin = document.getElementById('parentPin').value.trim();
@@ -1271,7 +1327,7 @@ async function checkResultByPin(){
 
     function renderStudentsOnly() {
       let q = (document.getElementById('search')?.value || '').toLowerCase();
-      document.getElementById('stuTbl').innerHTML = ALL_STUDENTS.filter(s => (s.name + s.className).toLowerCase().includes(q)).map(s => `<tr><td><img src="${s.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(s.name)}" class="avatar"></td><td>${s.name}</td><td>${s.className} / ${s.section}</td><td>${s.admNo}</td><td><b style="color:#d97706">${s.pin || '—'}</b></td><td>${s.isApproved ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-warning text-dark">Pending</span>'}</td><td><button class="btn btn-sm btn-primary" onclick="viewRes('${s._id}')">View Result</button> <button class="btn btn-sm btn-danger" onclick="delStu('${s._id}')">Del</button><button class="btn btn-sm btn-danger" onclick="editScores('${s._id}')">Edit Score</button></td></tr>`).join('') || '<tr><td colspan="6" class="text-center">No students yet. Add one.</td></tr>';
+      document.getElementById('stuTbl').innerHTML = ALL_STUDENTS.filter(s => (s.name + s.className).toLowerCase().includes(q)).map(s => `<tr><td><img src="${s.photo || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(s.name)}" class="avatar"></td><td>${s.name}</td><td>${s.className} / ${s.section}</td><td>${s.admNo}</td><td><b style="color:#d97706">${s.pin || '—'}</b></td><td>${s.isApproved ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-warning text-dark">Pending</span>'}</td><td><button class="btn btn-sm btn-primary" onclick="viewRes('${s._id}')">View Result</button> <button class="btn btn-sm btn-danger" onclick="delStu('${s._id}')">Del</button><button class="btn btn-sm btn-warning" onclick ="editStu('${s._id}')">Update</button><button class="btn btn-sm btn-success" onclick="promoteOneStudent('${s._id}')">Promote</button><button class="btn btn-sm btn-danger" onclick="editScores('${s._id}')">Edit Score</button></td></tr>`).join('') || '<tr><td colspan="6" class="text-center">No students yet. Add one.</td></tr>';
     }
 
     function updateClassOpts() { let sec = document.getElementById('nSection').value; document.getElementById('nClass').innerHTML = SECTIONS[sec].classes.map(c => `<option>${c}</option>`).join(''); }
@@ -1323,7 +1379,73 @@ async function addSub() {
     async function openCam() { let v = document.getElementById('cam'); v.classList.remove('hidden'); document.getElementById('snapBtn').classList.remove('hidden'); try { v.srcObject = await navigator.mediaDevices.getUserMedia({ video: true }); } catch (e) { alert('Camera not allowed: ' + e.message); } }
     function snap() { let v = document.getElementById('cam'); let c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); document.getElementById('prev').src = c.toDataURL('image/jpeg', 0.7); v.srcObject.getTracks().forEach(t => t.stop()); v.classList.add('hidden'); document.getElementById('snapBtn').classList.add('hidden'); }
 
+    let editingStudentId = null;
+
+    function cancelEdit(){
+      editingStudentId = null;
+      document.getElementById('nName').value = '';
+      document.getElementById('admissionNo').value = '';
+      document.getElementById('nPhone').value = '';
+      document.getElementById('nOpened').value = 60;
+      document.getElementById('nPresent').value = 58;
+      document.getElementById('prev').src = 'https://ui-avatars.com/api/?name=Student&background=eee&color=333';
+      let btn = document.getElementById('saveStuBtn');
+      btn.innerText = 'SAVE TO MONGODB';
+      btn.classList.remove('btn-warning');
+      btn.classList.add('btn-success');
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    function editStu(id){
+      let s = ALL_STUDENTS.find(x => x._id === id);
+      if(!s) return alert('Student not found. Reload list.');
+      editingStudentId = id;
+      document.getElementById('nName').value = s.name || '';
+      document.getElementById('nSection').value = s.section || 'Junior Secondary';
+      updateClassOpts();
+      document.getElementById('nClass').value = s.className || '';
+      document.getElementById('nGender').value = s.gender || 'Male';
+      document.getElementById('admissionNo').value = s.admNo || '';
+      document.getElementById('nPhone').value = s.parentPhone || '';
+      document.getElementById('nOpened').value = s.opened ?? 60;
+      document.getElementById('nPresent').value = s.present ?? 0;
+      if(s.photo) document.getElementById('prev').src = s.photo;
+      let btn = document.getElementById('saveStuBtn');
+      btn.innerText = 'UPDATE STUDENT';
+      btn.classList.remove('btn-success');
+      btn.classList.add('btn-warning');
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      go('addStudent');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
     async function saveStu() {
+      let name = document.getElementById('nName').value.trim();
+      let adm = document.getElementById('admissionNo').value.trim();
+      if (!name || !adm) return alert('Name and Admission No required');
+      let btn = document.getElementById('saveStuBtn'); btn.disabled = true; btn.innerText = 'Saving...';
+      try {
+        let photo = document.getElementById('prev').src;
+        if (photo.includes('ui-avatars')) photo = '';
+        let payload = { name, section: document.getElementById('nSection').value, className: document.getElementById('nClass').value, gender: document.getElementById('nGender').value, admNo: adm, parentPhone: document.getElementById('nPhone').value, photo, opened: +document.getElementById('nOpened').value || 60, present: +document.getElementById('nPresent').value || 0, term: '1st Term', session: '2026/2027' };
+        let data;
+        if(editingStudentId){
+          data = await api('/students/' + editingStudentId, 'PUT', payload);
+          showMsg('✅ Student updated: ' + data.name, 'success');
+        } else {
+          data = await api('/students', 'POST', payload);
+          showMsg('✅ Student saved to MongoDB: ' + data.name, 'success');
+        }
+        cancelEdit();
+        await loadAll();
+        go('students');
+      } catch (e) { alert('Save failed: ' + e.message); }
+      btn.disabled = false;
+      btn.innerText = editingStudentId ? 'UPDATE STUDENT' : 'SAVE TO MONGODB';
+    }
+
+    
+    /*async function saveStu() {
       let name = document.getElementById('nName').value.trim();
       let adm = document.getElementById('admissionNo').value.trim();
       if (!name || !adm) return alert('Name and Admission No required');
@@ -1337,7 +1459,7 @@ async function addSub() {
          go('students');
       } catch (e) { alert('Save failed: ' + e.message); }
       btn.disabled = false; btn.innerText = 'SAVE TO MONGODB';
-    }
+    }*/
                                                                                                                                                                                                                                                                                    `   `                                                                                                                                                                                                                                                                                                  
     async function delStu(id) { if (!confirm('Delete this student?')) return; try { await api('/students/' + id, 'DELETE'); showMsg('Student deleted', 'warning'); 
     ALL_STUDENTS = ALL_STUDENTS.filter(s => s.id !== id);
