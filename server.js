@@ -66,7 +66,7 @@ const User = mongoose.model('User', UserSchema);
 
 const StudentSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
-  section: { type: String, enum: ['PreNursery','Creach','Nursery','Primary','Junior Secondary','Senior Secondary'], default: 'Creach' },
+  section: { type: String, enum: ['PreNursery','Creach','Nursery','Primary','Junior Secondary','Senior Secondary'], default: 'Creche' },
   className: { type: String, required: true },
   gender: { type: String, enum: ['Male','Female'], default: 'Male' },
   admNo: { type: String, required: true, unique: true, trim: true },
@@ -189,6 +189,25 @@ app.post('/api/auth/login', async (req,res)=>{
   }catch(err){ res.status(500).json({ message: 'Login error: ' + err.message }); }
 });
 
+// Change Password - for Settings page
+/*app.put('/api/auth/change-password', auth, async (req, res) => {
+  try{
+    const { currentPassword, newPassword } = req.body;
+    if(!currentPassword || !newPassword) return res.status(400).json({ message: 'Fill all fields' });
+    if(newPassword.length < 6) return res.status(400).json({ message: 'New password must be at least 6 characters' });
+
+    const user = await User.findById(req.user.id || req.user._id);
+    if(!user) return res.status(404).json({ message: 'User not found' });
+
+    const ok = await bcrypt.compare(currentPassword, user.password);
+    if(!ok) return res.status(400).json({ message: 'Current password is wrong' });
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    await user.save();
+    res.json({ message: 'Password changed successfully' });
+  }catch(e){ res.status(500).json({ message: e.message }); }
+});*/
+
 app.post('/api/auth/register', async (req,res)=>{
   try{
     const { name, email, password, role, studentId, admissionNo } = req.body;
@@ -206,7 +225,7 @@ app.post('/api/auth/register', async (req,res)=>{
 app.post('/api/auth/seed', async (req,res)=>{
   try{
     const defaults = [
-      { name:'School Admin', email:'admin@school.com', password:'admin123', role:'admin' },
+      { name:'School Admin', email:'choolchool.com', password:'admin123', role:'admin' },
       { name:'Mr James Teacher', email:'teac@school.com', password:'teac123', role:'teacher' },
       { name:'Parent Demo', email:'pa@school.com', password:'pa123', role:'parent' },
     ];
@@ -219,7 +238,9 @@ app.post('/api/auth/seed', async (req,res)=>{
         created.push(u.email);
       }
     }
-    res.json({ message: 'Seed done', created, login: 'admin@school.com / admin123 | teac@school.com / teac123 | pa@school.com / pa123' });
+    res.json({ message: 'Seed done', created, login: 'admin@school.com
+    
+    / admin123 | teac@school.com / teac123 | pa@school.com / pa123' });
   }catch(err){ res.status(500).json({ message: err.message }); }
 });
 */

@@ -1026,13 +1026,19 @@ async function checkResult(){
       <!-- 13 SETTINGS -->
       <div id="p-settings" class="page hidden">
         <div class="card p-4">
-          <h6 class="fw-bold">Settings - Admin Only</h6><label>Backend API URL (change when you deploy)</label><input
+          <h6 class="fw-bold">Settings - Admin Only</h6><label>Bemshima@</label><input
             id="apiInput" class="form-control mb-2" value="http://localhost:5000/api"><button onclick="changeApi()"
             class="btn btn-primary">Save API URL</button>
           <hr><label>School Name</label><input class="form-control mb-2"
             value="Victory Elyon Academy"><label>Session</label><input class="form-control mb-2"
             value="2025/2026"><button onclick="alert('Settings Saved!')" class="btn btn-primary">Save Settings</button>
-          <hr><button onclick="logout()" class="btn btn-outline-danger">Logout & Clear Token</button>
+            <hr><h6 class="fw-bold">🔒 Change Password</h6>
+            <input id="cpCurrent" type="password" class="form-control mb-2" placeholder="Current Password">
+            <input id="cpNew" type="password" class="form-control mb-2" placeholder="New Password (dash allowed)">
+            <input id="cpConfirm" type="password" class="form-control mb-2" placeholder="Confirm New Password">
+            <button class="btn btn-primary" onclick="changePassword()">Change Password</button>
+
+            <hr><button onclick="logout()" class="btn btn-outline-danger">Logout & Clear Token</button>
         </div>
       </div>
 
