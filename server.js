@@ -478,18 +478,16 @@ async function buildResult(studentId){
   const scores = await Score.find({ student: student._id }).sort({ subject: 1 }).lean();
   const total = scores.reduce((a,s)=>a + (s.total||0), 0);
   const average = scores.length ? (total / scores.length).toFixed(1) : '0.0';
-
-  // 1 query for whole class, not 1 query per classmate
-  //const classmates = await Student.find({ className: student.className }).select('_id').lean();
-  //const classIds = classmates.map(c => c._id);
-  //const allScores = await Score.find({ student: { $in: classIds } }).select('student total').lean();
-
-  //const totals = {};
-  //allScores.forEach(s => totals[s.student.toString()] = (totals[s.student.toString()]||0) + (s.total||0));
-  //const ranked = Object.entries(totals).sort((a,b)=> b[1]-a[1]);
-  //const position = ranked.findIndex(r => r[0] === student._id.toString()) + 1;
-
-  //return { student, scores, total, average, position, totalStudents: classmates.length, isApproved: student.isApproved };
+  const classmates = await Student.find({ className: student.className }).select('_id').lean();
+  return {
+    student,
+    scores,
+    total,
+    average,
+    position: null, // Position removed for ALL classes
+    totalStudents: classmates.length,
+    isApproved: student.isApproved
+  };
 }
 
 /*async function buildResult(studentId){
@@ -681,7 +679,9 @@ app.get('/api/admin/dashboard', protect, allowRoles('admin','teacher'), async (r
             subject: s.subject || s.subjectName,
             test: s.test ?? s.ca ?? s.test40 ?? 0,
             exam: s.exam ?? s.exam60 ?? 0,
-            total: s.total ?? 0
+            total: s.total ?? 0,
+            grade: s.grade || '',
+            remark: s.remark || s.remarks || ''
           })),
           total: scores.reduce((a,s)=>a+(s.total||0),0)
         };
@@ -712,7 +712,8 @@ app.get('/api/admin/dashboard', protect, allowRoles('admin','teacher'), async (r
       //ranked.push({ id: c._id.toString(), total: tot });
       //}
       //ranked.sort((a,b)=> b.total - a.total);
-      //const position = ranked.findIndex(r=> r.id === student._id.toString()) + 1;
+      //let posotion = null;
+      //let allInClass = await Student.find({className: student.className});
       // NO POSITION for Senior Secondary only
       let position = null;
       let allInClass = [];
@@ -735,7 +736,7 @@ app.get('/api/admin/dashboard', protect, allowRoles('admin','teacher'), async (r
       name: student.name,
       className: student.className || student.class,
       position:position,
-      totalStudents:allInClass.lenghth,
+      totalStudents:allInClass.length,
       pin: student.pin,
       year: result.year || year || '',
       term: result.term || term || '',
