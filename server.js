@@ -480,16 +480,16 @@ async function buildResult(studentId){
   const average = scores.length ? (total / scores.length).toFixed(1) : '0.0';
 
   // 1 query for whole class, not 1 query per classmate
-  const classmates = await Student.find({ className: student.className }).select('_id').lean();
-  const classIds = classmates.map(c => c._id);
-  const allScores = await Score.find({ student: { $in: classIds } }).select('student total').lean();
+  //const classmates = await Student.find({ className: student.className }).select('_id').lean();
+  //const classIds = classmates.map(c => c._id);
+  //const allScores = await Score.find({ student: { $in: classIds } }).select('student total').lean();
 
-  const totals = {};
-  allScores.forEach(s => totals[s.student.toString()] = (totals[s.student.toString()]||0) + (s.total||0));
-  const ranked = Object.entries(totals).sort((a,b)=> b[1]-a[1]);
-  const position = ranked.findIndex(r => r[0] === student._id.toString()) + 1;
+  //const totals = {};
+  //allScores.forEach(s => totals[s.student.toString()] = (totals[s.student.toString()]||0) + (s.total||0));
+  //const ranked = Object.entries(totals).sort((a,b)=> b[1]-a[1]);
+  //const position = ranked.findIndex(r => r[0] === student._id.toString()) + 1;
 
-  return { student, scores, total, average, position, totalStudents: classmates.length, isApproved: student.isApproved };
+  //return { student, scores, total, average, position, totalStudents: classmates.length, isApproved: student.isApproved };
 }
 
 /*async function buildResult(studentId){
@@ -528,7 +528,7 @@ app.get('/api/results/:studentId', protect, async (req,res)=>{
 
 app.get('/api/results', protect, allowRoles('admin','teacher'), async (req,res)=>{
   try{
-    const students = await Student.find().select('name className isApproved').lean();
+    const students = await Student.find().select('name className section isApproved').lean();
     const ids = students.map(s => s._id);
     const allScores = await Score.find({ student: { $in: ids } }).select('student total').lean();
 
@@ -540,7 +540,7 @@ app.get('/api/results', protect, allowRoles('admin','teacher'), async (req,res)=
       total: totals[st._id.toString()]||0,
       isApproved: st.isApproved
     })).sort((a,b)=> b.total - a.total)
-      .map((r,i)=> ({ ...r, position: i+1 }));
+      .map((r,i)=> ({ ...r, position: r.student.section === 'Senior Secondary' ? null: i+1 }));
 
     res.json(results);
   }catch(err){ res.status(500).json({ message: err.message }); }
@@ -703,17 +703,33 @@ app.get('/api/admin/dashboard', protect, allowRoles('admin','teacher'), async (r
       : avg >= 50 ? 'Fair performance. More effort needed.'
       : 'Needs more effort and attention.';
       // Calculate Position - same class, sort by total
-      const allInClass = await Student.find({ className: student.className });
-      let ranked = [];
-      for(let c of allInClass){
-      let sc = await Score.find({ student: c._id });
-     let tot =0;
-     for (let s of sc){tot +=(s.total || 0);}
-      ranked.push({ id: c._id.toString(), total: tot });
+      //const allInClass = await Student.find({ className: student.className });
+      //let ranked = [];
+      //for(let c of allInClass){
+      //let sc = await Score.find({ student: c._id });
+     //let tot =0;
+     //for (let s of sc){tot +=(s.total || 0);}
+      //ranked.push({ id: c._id.toString(), total: tot });
+      //}
+      //ranked.sort((a,b)=> b.total - a.total);
+      //const position = ranked.findIndex(r=> r.id === student._id.toString()) + 1;
+      // NO POSITION for Senior Secondary only
+      let position = null;
+      let allInClass = [];
+      if(student.section !== 'Senior Secondary'){
+        // Calculate Position - same class, sort by total
+        allInClass = await Student.find({ className: student.className });
+        let ranked = [];
+        for(let c of allInClass){
+          let sc = await Score.find({ student: c._id });
+          let tot =0;
+          for (let s of sc){tot +=(s.total || 0);}
+          ranked.push({ id: c._id.toString(), total: tot });
+        }
+        ranked.sort((a,b)=> b.total - a.total);
+        position = ranked.findIndex(r=> r.id === student._id.toString()) + 1;
       }
-      ranked.sort((a,b)=> b.total - a.total);
-      const position = ranked.findIndex(r=> r.id === student._id.toString()) + 1;
-     
+
     res.json({
       
       name: student.name,
